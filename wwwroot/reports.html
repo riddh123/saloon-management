@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics - Lush Salon Admin</title>
+    
+    <!-- ============================================
+         ADMIN REPORTS & ANALYTICS PAGE
+         ============================================
+         
+         PURPOSE:
+         Provides comprehensive analytics dashboard for
+         salon administrators to track business metrics.
+         
+         FEATURES:
+         - Daily/Weekly/Monthly appointment statistics
+         - Revenue tracking and trends
+         - Popular services analysis
+         - Customer demographics (placeholder)
+         - Interactive charts using Chart.js
+         
+         LIMITATIONS:
+         - Uses static/dummy JSON data
+         - No real-time data refresh
+         - Date range selection is simulated
+         
+         FUTURE SCOPE:
+         - Connect to backend analytics API
+         - Real-time WebSocket updates
+         - Export reports to PDF/Excel
+         - Custom date range filters
+         - Staff performance metrics
+         - Customer retention analysis
+         
+         BACKEND INTEGRATION POINTS:
+         - [TODO] GET /api/reports/appointments - Appointment statistics
+         - [TODO] GET /api/reports/revenue - Revenue data
+         - [TODO] GET /api/reports/services - Popular services
+         - [TODO] GET /api/reports/customers - Customer analytics
+         - [TODO] GET /api/reports/export - Export functionality
+         ============================================ -->
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/reports.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- FULL ADMIN NAVBAR (Identical across admin pages) -->
+    <nav class="main-navbar" id="main-navbar">
+        <div class="navbar-logo">
+            <a href="index.html">
+                <span class="logo-icon">✂️</span>
+                <span class="logo-text">LUSH SALON</span>
+            </a>
+        </div>
+        <ul class="navbar-menu" id="nav-menu">
+            <li><a href="admin-dashboard.html">Dashboard</a></li>
+            <li><a href="admin-appointments.html">Manage Appointments</a></li>
+            <li><a href="admin-services.html">Manage Services</a></li>
+            <li><a href="admin-customers.html">Customers</a></li>
+            <li><a href="reports.html" class="active">Reports</a></li>
+            <li><a href="admin-faq.html">FAQs</a></li>
+            <li><a href="admin-feedback.html">Feedback</a></li>
+        </ul>
+        <div class="navbar-auth" id="nav-auth">
+            <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </nav>
+    <style>
+        :root { --nav-bg:#FFFFFF; --nav-text:#2D2D2D; --nav-accent:#B76E79; --nav-hover:#FDF8F5; --nav-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .main-navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:var(--nav-bg);box-shadow:var(--nav-shadow);position:sticky;top:0;z-index:1000;width:100%;box-sizing:border-box;margin:0 auto;max-width:1400px}
+        .navbar-logo a{display:flex;align-items:center;text-decoration:none;gap:.5rem}
+        .logo-icon{font-size:1.8rem;color:var(--nav-accent)}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--nav-text);letter-spacing:1px}
+        .navbar-menu{display:flex;list-style:none;margin:0;padding:0;gap:.5rem}
+        .navbar-menu li a{display:block;padding:.75rem 1.25rem;text-decoration:none;color:var(--nav-text);font-family:'Inter',sans-serif;font-size:.95rem;font-weight:500;border-radius:8px;transition:all .3s ease}
+        .navbar-menu li a:hover{background:var(--nav-hover);color:var(--nav-accent)}
+        .navbar-auth{display:flex;gap:.75rem}
+        .nav-btn{padding:.6rem 1.5rem;border-radius:25px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s ease;text-decoration:none;border:none}
+        .nav-btn-logout{background:var(--nav-accent);color:#fff;border:2px solid var(--nav-accent)}
+        .nav-btn-logout:hover{background:#a25d67;border-color:#a25d67}
+        .navbar-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:5px}
+        .toggle-bar{width:25px;height:3px;background:var(--nav-text);border-radius:2px;transition:all .3s ease}
+        @media (max-width:768px){.navbar-toggle{display:flex}.navbar-menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:1rem;box-shadow:var(--nav-shadow)}.navbar-menu.active{display:flex}.navbar-auth{display:none}.navbar-auth.active{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;margin-top:-1rem;padding:1rem;background:var(--nav-bg)}}
+    </style>
+    <script>
+        document.getElementById('navbar-toggle')?.addEventListener('click',function(){
+            document.getElementById('nav-menu').classList.toggle('active');
+            document.getElementById('nav-auth').classList.toggle('active');
+        });
+    </script>
+
+    <!-- Main Content -->
+    <main class="reports-main">
+        <div class="reports-container">
+            <!-- Header Section -->
+            <section class="reports-header">
+                <div class="header-content">
+                    <h1 class="reports-title">
+                        📊 Reports & <span class="accent">Analytics</span>
+                    </h1>
+                    <p class="reports-subtitle">
+                        Monitor your salon's performance with comprehensive analytics and insights.
+                    </p>
+                </div>
+                
+                <!-- Date Range Filter (Simulated) -->
+                <div class="date-filter">
+                    <label for="dateRange">Time Period:</label>
+                    <select id="dateRange" onchange="updateReports()">
+                        <option value="7">Last 7 Days</option>
+                        <option value="30" selected>Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="365">Last Year</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="refreshData()">
+                        🔄 Refresh
+                    </button>
+                </div>
+            </section>
+
+            <!-- Quick Stats Cards -->
+            <section class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon appointments-icon">📅</div>
+                    <div class="stat-content">
+                        <h3 id="totalAppointments">0</h3>
+                        <p>Total Appointments</p>
+                        <span class="stat-change positive" id="appointmentsChange">+0%</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon revenue-icon">💰</div>
+                    <div class="stat-content">
+                        <h3 id="totalRevenue">₹0</h3>
+                        <p>Total Revenue</p>
+                        <span class="stat-change positive" id="revenueChange">+0%</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon customers-icon">👥</div>
+                    <div class="stat-content">
+                        <h3 id="totalCustomers">0</h3>
+                        <p>Customers Served</p>
+                        <span class="stat-change positive" id="customersChange">+0%</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon rating-icon">⭐</div>
+                    <div class="stat-content">
+                        <h3 id="avgRating">0.0</h3>
+                        <p>Average Rating</p>
+                        <span class="stat-change neutral" id="ratingChange">--</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-section">
+                <!-- Row 1: Revenue & Appointments Charts -->
+                <div class="charts-row">
+                    <!-- Monthly Revenue Bar Chart -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>💰 Monthly Revenue</h3>
+                            <p>Revenue trends over the past months</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Appointment Trends Line Chart -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>📈 Appointment Trends</h3>
+                            <p>Daily appointment bookings</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="appointmentsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Services & Status Charts -->
+                <div class="charts-row">
+                    <!-- Service Usage Pie Chart -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>✨ Popular Services</h3>
+                            <p>Service distribution by bookings</p>
+                        </div>
+                        <div class="chart-container pie-chart-container">
+                            <canvas id="servicesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Appointment Status Doughnut Chart -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>📊 Appointment Status</h3>
+                            <p>Current status breakdown</p>
+                        </div>
+                        <div class="chart-container pie-chart-container">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Tables Section -->
+            <section class="tables-section">
+                <!-- Daily Appointments Table -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>📅 Daily Appointments</h3>
+                        <p>Recent appointments with details</p>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="appointmentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Service</th>
+                                    <th>Staff</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentsTableBody">
+                                <!-- Data will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Top Services Table -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>🏆 Top Performing Services</h3>
+                        <p>Services ranked by revenue and bookings</p>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="servicesTable">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Service</th>
+                                    <th>Category</th>
+                                    <th>Bookings</th>
+                                    <th>Revenue</th>
+                                    <th>Growth</th>
+                                </tr>
+                            </thead>
+                            <tbody id="servicesTableBody">
+                                <!-- Data will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Export Section -->
+            <section class="export-section">
+                <h3>📥 Export Reports</h3>
+                <p>Download reports for offline analysis and record keeping.</p>
+                <div class="export-buttons">
+                    <button class="btn btn-secondary" onclick="exportToPDF()">
+                        📄 Export as PDF
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportToExcel()">
+                        📊 Export as Excel
+                    </button>
+                    <button class="btn btn-secondary" onclick="printReport()">
+                        🖨️ Print Report
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="reports-footer">
+        <p>© 2024 Lush Salon. Reports generated with dummy data for demonstration.</p>
+        <p>Last updated: <span id="lastUpdated"></span></p>
+    </footer>
+
+    <!-- Load navbar component dynamically -->
+    <!-- Static full navbar in use; dynamic navbar disabled -->
+    
+    <!-- Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <script src="js/auth.js?v=20260209"></script>
+    <script src="js/reports.js?v=20260209"></script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Lush Salon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --rose-gold: #B76E79;
+            --cream: #FDF8F5;
+            --charcoal: #2D2D2D;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, #fff 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: var(--rose-gold);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: var(--charcoal);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--charcoal);
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--rose-gold);
+        }
+
+        .btn {
+            background: var(--rose-gold);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #a55d6a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(183, 110, 121, 0.3);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .bookings-section {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .booking-card {
+            background: var(--cream);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--rose-gold);
+        }
+
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .booking-service {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .booking-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .booking-details {
+            color: var(--charcoal);
+            line-height: 1.6;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--charcoal);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📅 Book an Appointment</h1>
+        <p class="subtitle">Fill in your details to schedule your salon visit</p>
+
+        <div id="message" class="message"></div>
+
+        <!-- Booking Form -->
+        <form id="bookingForm">
+            <div class="form-group">
+                <label for="customerName">Your Name *</label>
+                <input type="text" id="customerName" name="name" required placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label for="customerPhone">Phone Number *</label>
+                <input type="tel" id="customerPhone" name="phone" required placeholder="+1-555-123-4567">
+            </div>
+
+            <div class="form-group">
+                <label for="customerEmail">Email Address *</label>
+                <input type="email" id="customerEmail" name="email" required placeholder="your.email@example.com">
+            </div>
+
+            <div class="form-group">
+                <label for="service">Select Service *</label>
+                <select id="service" name="service" required>
+                    <option value="">Choose a service...</option>
+                    <option value="Hair Cut">Hair Cut</option>
+                    <option value="Hair Color">Hair Color</option>
+                    <option value="Facial">Facial</option>
+                    <option value="Massage">Massage</option>
+                    <option value="Manicure">Manicure</option>
+                    <option value="Pedicure">Pedicure</option>
+                    <option value="Bridal Makeup">Bridal Makeup</option>
+                    <option value="Hair Spa">Hair Spa</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="bookingDate">Preferred Date & Time *</label>
+                <input type="datetime-local" id="bookingDate" name="bookingDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Special Requests (Optional)</label>
+                <textarea id="notes" name="notes" rows="4" placeholder="Any special requests or preferences..."></textarea>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">Book Appointment</button>
+        </form>
+
+        <!-- All Bookings Section -->
+        <div class="bookings-section">
+            <h2 style="color: var(--rose-gold); margin-bottom: 20px;">📋 All Appointments</h2>
+            <div id="bookingsList" class="loading">Loading bookings...</div>
+        </div>
+    </div>
+
+    <script src="js/api-service.js"></script>
+    <script>
+        // Set minimum date to today
+        const dateInput = document.getElementById('bookingDate');
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        dateInput.min = now.toISOString().slice(0, 16);
+
+        // Load all bookings on page load
+        document.addEventListener('DOMContentLoaded', loadAllBookings);
+
+        // Handle form submission
+        document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const messageDiv = document.getElementById('message');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+            
+            try {
+                // Step 1: Create/get customer
+                const customerData = {
+                    name: document.getElementById('customerName').value.trim(),
+                    phone: document.getElementById('customerPhone').value.trim(),
+                    email: document.getElementById('customerEmail').value.trim()
+                };
+
+                let customer;
+                try {
+                    customer = await SalonAPI.addCustomer(customerData);
+                } catch (error) {
+                    // If customer already exists, try to get by email
+                    if (error.message.includes('already exists')) {
+                        const allCustomers = await SalonAPI.getAllCustomers();
+                        customer = allCustomers.find(c => c.email === customerData.email);
+                        if (!customer) throw new Error('Customer lookup failed');
+                    } else {
+                        throw error;
+                    }
+                }
+
+                // Step 2: Create booking
+                const bookingData = {
+                    customerId: customer.customerId,
+                    service: document.getElementById('service').value,
+                    bookingDate: new Date(document.getElementById('bookingDate').value).toISOString(),
+                    status: 'Pending',
+                    notes: document.getElementById('notes').value.trim() || null
+                };
+
+                const booking = await SalonAPI.addBooking(bookingData);
+
+                // Show success message
+                showMessage('success', `✅ Booking confirmed! Your appointment for ${booking.service} is scheduled.`);
+                
+                // Reset form
+                document.getElementById('bookingForm').reset();
+                
+                // Reload bookings list
+                await loadAllBookings();
+
+            } catch (error) {
+                showMessage('error', `❌ Error: ${error.message}`);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Book Appointment';
+            }
+        });
+
+        // Load all bookings
+        async function loadAllBookings() {
+            const bookingsList = document.getElementById('bookingsList');
+            
+            try {
+                const bookings = await SalonAPI.getAllBookings();
+                
+                if (bookings.length === 0) {
+                    bookingsList.innerHTML = '<p style="text-align: center; color: #999;">No bookings yet.</p>';
+                    return;
+                }
+
+                bookingsList.innerHTML = bookings
+                    .sort((a, b) => new Date(b.bookingDate) - new Date(a.bookingDate))
+                    .map(booking => `
+                        <div class="booking-card">
+                            <div class="booking-header">
+                                <div class="booking-service">${booking.service}</div>
+                                <div class="booking-status status-${booking.status.toLowerCase()}">${booking.status}</div>
+                            </div>
+                            <div class="booking-details">
+                                <p><strong>Customer:</strong> ${booking.customer?.name || 'N/A'}</p>
+                                <p><strong>Email:</strong> ${booking.customer?.email || 'N/A'}</p>
+                                <p><strong>Phone:</strong> ${booking.customer?.phone || 'N/A'}</p>
+                                <p><strong>Date:</strong> ${formatDate(booking.bookingDate)}</p>
+                                ${booking.notes ? `<p><strong>Notes:</strong> ${booking.notes}</p>` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+
+            } catch (error) {
+                bookingsList.innerHTML = `<p style="color: red;">Error loading bookings: ${error.message}</p>`;
+            }
+        }
+
+        // Show message
+        function showMessage(type, text) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = text;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Format date
+        function formatDate(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleString('en-US', {
+                weekday: 'short',
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+    </script>
+</body>
+</html>

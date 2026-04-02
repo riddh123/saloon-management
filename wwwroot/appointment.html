@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Lush Salon</title>
+    
+    <!-- ============================================
+         APPOINTMENT BOOKING PAGE
+         ============================================
+         
+         PURPOSE:
+         Allow customers to book appointments with
+         date, time, and service selection.
+         
+         FEATURES:
+         - Service selection
+         - Stylist preference
+         - Date and time picker
+         - Appointment status tracking
+         - Confirmation display
+         - Chatbot assistance
+         
+         BACKEND INTEGRATION POINTS:
+         - [TODO] GET /api/services - Fetch services
+         - [TODO] GET /api/users/staff - Fetch stylists
+         - [TODO] GET /api/appointments/slots - Get available slots
+         - [TODO] POST /api/appointments - Book appointment
+         - [TODO] GET /api/appointments/user/{id} - Get user appointments
+         ============================================ -->
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Appointment Page Specific Styles */
+        .appointment-main {
+            padding-top: 100px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--cream) 0%, #FEFBF8 100%);
+        }
+
+        .appointment-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: var(--charcoal-light);
+            font-size: 1.1rem;
+        }
+
+        .booking-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+
+        /* Booking Form */
+        .booking-form-section {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .booking-form-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--charcoal);
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .form-step {
+            margin-bottom: 2rem;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--rose-gold);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .step-title {
+            font-size: 1.1rem;
+            color: var(--charcoal);
+        }
+
+        /* Service Selection */
+        .service-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .service-option {
+            padding: 1rem;
+            border: 2px solid rgba(183, 110, 121, 0.2);
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            background: var(--cream);
+        }
+
+        .service-option:hover {
+            border-color: var(--rose-gold-light);
+        }
+
+        .service-option.selected {
+            border-color: var(--rose-gold);
+            background: rgba(183, 110, 121, 0.1);
+        }
+
+        .service-option input {
+            display: none;
+        }
+
+        .service-option-name {
+            font-weight: 500;
+            color: var(--charcoal);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .service-option-price {
+            font-size: 0.85rem;
+            color: var(--rose-gold);
+        }
+
+        /* Stylist Selection */
+        .stylist-options {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stylist-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            border: 2px solid rgba(183, 110, 121, 0.2);
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            min-width: 100px;
+        }
+
+        .stylist-option:hover {
+            border-color: var(--rose-gold-light);
+        }
+
+        .stylist-option.selected {
+            border-color: var(--rose-gold);
+            background: rgba(183, 110, 121, 0.1);
+        }
+
+        .stylist-option input {
+            display: none;
+        }
+
+        .stylist-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--rose-gold) 0%, var(--soft-gold) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stylist-name {
+            font-size: 0.9rem;
+            color: var(--charcoal);
+            text-align: center;
+        }
+
+        /* Date & Time */
+        .datetime-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .datetime-grid input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid rgba(183, 110, 121, 0.2);
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            font-family: var(--font-body);
+        }
+
+        .datetime-grid input:focus {
+            outline: none;
+            border-color: var(--rose-gold);
+        }
+
+        /* Time Slots */
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .time-slot {
+            padding: 0.75rem;
+            text-align: center;
+            border: 2px solid rgba(183, 110, 121, 0.2);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: 0.9rem;
+        }
+
+        .time-slot:hover:not(.unavailable) {
+            border-color: var(--rose-gold);
+        }
+
+        .time-slot.selected {
+            background: var(--rose-gold);
+            color: white;
+            border-color: var(--rose-gold);
+        }
+
+        .time-slot.unavailable {
+            background: #f5f5f5;
+            color: #999;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        /* Notes */
+        .notes-textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(183, 110, 121, 0.2);
+            border-radius: var(--border-radius-sm);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: var(--rose-gold);
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+
+        /* Booking Summary Sidebar */
+        .booking-summary {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(183, 110, 121, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .booking-summary h3 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            color: var(--charcoal);
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed rgba(183, 110, 121, 0.15);
+        }
+
+        .summary-item:last-of-type {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: var(--charcoal-light);
+            font-size: 0.9rem;
+        }
+
+        .summary-value {
+            color: var(--charcoal);
+            font-weight: 500;
+        }
+
+        .summary-total {
+            background: var(--cream);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-total .label {
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .summary-total .amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--rose-gold);
+        }
+
+        /* My Appointments Section */
+        .my-appointments {
+            margin-top: 3rem;
+        }
+
+        .my-appointments h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--charcoal);
+        }
+
+        .appointment-card {
+            background: var(--white);
+            border-radius: var(--border-radius-md);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--rose-gold);
+        }
+
+        .appointment-info h4 {
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+
+        .appointment-info p {
+            color: var(--charcoal-light);
+            font-size: 0.9rem;
+        }
+
+        .appointment-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-confirmed {
+            background: rgba(107, 157, 119, 0.15);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background: rgba(241, 196, 15, 0.15);
+            color: #F39C12;
+        }
+
+        .status-completed {
+            background: rgba(183, 110, 121, 0.15);
+            color: var(--rose-gold);
+        }
+
+        /* Success Modal */
+        .success-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .success-modal.active {
+            display: flex;
+        }
+
+        .success-content {
+            background: var(--white);
+            border-radius: var(--border-radius-xl);
+            padding: 3rem;
+            text-align: center;
+            max-width: 450px;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(107, 157, 119, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2.5rem;
+        }
+
+        .success-content h2 {
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+
+        .success-content p {
+            color: var(--charcoal-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .booking-ref {
+            background: var(--cream);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 1.5rem;
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: var(--charcoal);
+        }
+
+        @media (max-width: 900px) {
+            .booking-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-summary {
+                position: static;
+            }
+
+            .service-options {
+                grid-template-columns: 1fr;
+            }
+
+            .time-slots {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .datetime-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- FULL CUSTOMER NAVBAR (Identical across customer pages) -->
+    <nav class="main-navbar" id="main-navbar">
+        <div class="navbar-logo">
+            <a href="index.html">
+                <span class="logo-icon">✂️</span>
+                <span class="logo-text">LUSH SALON</span>
+            </a>
+        </div>
+        <ul class="navbar-menu" id="nav-menu">
+            <li><a href="customer-dashboard.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="appointment.html" class="active">Book Appointment</a></li>
+            <li><a href="customer-dashboard.html#my-bookings">My Bookings</a></li>
+            <li><a href="customer-dashboard.html#profile">Profile</a></li>
+        </ul>
+        <div class="navbar-auth" id="nav-auth">
+            <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </nav>
+    <style>
+        :root { --nav-bg:#FFFFFF; --nav-text:#2D2D2D; --nav-accent:#B76E79; --nav-hover:#FDF8F5; --nav-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .main-navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:var(--nav-bg);box-shadow:var(--nav-shadow);position:sticky;top:0;z-index:1000;width:100%;box-sizing:border-box;margin:0 auto;max-width:1400px;min-height:70px;flex-wrap:nowrap}
+        .navbar-logo{flex-shrink:0}
+        .navbar-logo a{display:flex;align-items:center;text-decoration:none;gap:.5rem;white-space:nowrap}
+        .logo-icon{font-size:1.8rem;color:var(--nav-accent);flex-shrink:0}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--nav-text);letter-spacing:1px;flex-shrink:0}
+        .navbar-menu{display:flex;list-style:none;margin:0;padding:0;gap:.5rem;flex:1;justify-content:center;flex-wrap:nowrap}
+        .navbar-menu li{white-space:nowrap}
+        .navbar-menu li a{display:block;padding:.75rem 1.25rem;text-decoration:none;color:var(--nav-text);font-family:'Inter',sans-serif;font-size:.95rem;font-weight:500;border-radius:8px;transition:all .3s ease}
+        .navbar-menu li a:hover{background:var(--nav-hover);color:var(--nav-accent)}
+        .navbar-auth{display:flex;gap:.75rem;flex-shrink:0}
+        .nav-btn{padding:.6rem 1.5rem;border-radius:25px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s ease;text-decoration:none;border:none;white-space:nowrap}
+        .nav-btn-logout{background:var(--nav-accent);color:#fff;border:2px solid var(--nav-accent)}
+        .nav-btn-logout:hover{background:#a25d67;border-color:#a25d67}
+        .navbar-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:5px;flex-shrink:0}
+        .toggle-bar{width:25px;height:3px;background:var(--nav-text);border-radius:2px;transition:all .3s ease}
+        @media (max-width:768px){.navbar-toggle{display:flex}.navbar-menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:1rem;box-shadow:var(--nav-shadow);flex:none}.navbar-menu.active{display:flex}.navbar-auth{display:none}.navbar-auth.active{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;margin-top:-1rem;padding:1rem;background:var(--nav-bg)}}
+    </style>
+    <script>
+        // Reset navbar menu on page load
+        window.addEventListener('load', function() {
+            document.getElementById('nav-menu')?.classList.remove('active');
+            document.getElementById('nav-auth')?.classList.remove('active');
+        });
+        document.getElementById('navbar-toggle')?.addEventListener('click',function(){
+            document.getElementById('nav-menu').classList.toggle('active');
+            document.getElementById('nav-auth').classList.toggle('active');
+        });
+    </script>
+
+    <!-- Main Content -->
+    <main class="appointment-main">
+        <div class="appointment-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>📅 Book an Appointment</h1>
+                <p>Select your service, preferred stylist, and convenient time slot</p>
+            </div>
+
+            <div class="booking-layout">
+                <!-- Booking Form -->
+                <section class="booking-form-section">
+                    <h2>Appointment Details</h2>
+                    
+                    <form id="appointmentForm">
+                        <!-- Step 1: Select Service -->
+                        <div class="form-step">
+                            <div class="step-header">
+                                <span class="step-number">1</span>
+                                <span class="step-title">Select Service</span>
+                            </div>
+                            <div class="service-options" id="serviceOptions">
+                                <!-- Services loaded dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Choose Stylist -->
+                        <div class="form-step">
+                            <div class="step-header">
+                                <span class="step-number">2</span>
+                                <span class="step-title">Choose Stylist (Optional)</span>
+                            </div>
+                            <div class="stylist-options" id="stylistOptions">
+                                <!-- Stylists loaded dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Select Date & Time -->
+                        <div class="form-step">
+                            <div class="step-header">
+                                <span class="step-number">3</span>
+                                <span class="step-title">Select Date & Time</span>
+                            </div>
+                            <div class="datetime-grid">
+                                <div>
+                                    <label for="appointmentDate" style="display: block; margin-bottom: 0.5rem; color: var(--charcoal-light);">Date</label>
+                                    <input type="date" id="appointmentDate" required>
+                                </div>
+                            </div>
+                            <div class="time-slots" id="timeSlots">
+                                <!-- Time slots loaded dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Additional Notes -->
+                        <div class="form-step">
+                            <div class="step-header">
+                                <span class="step-number">4</span>
+                                <span class="step-title">Additional Notes (Optional)</span>
+                            </div>
+                            <textarea class="notes-textarea" id="notes" placeholder="Any special requests or preferences..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary submit-btn">
+                            ✓ Confirm Booking
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Booking Summary -->
+                <aside class="booking-summary">
+                    <h3>📋 Booking Summary</h3>
+                    
+                    <div class="summary-item">
+                        <span class="summary-label">Service</span>
+                        <span class="summary-value" id="summaryService">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Stylist</span>
+                        <span class="summary-value" id="summaryStylist">Any Available</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Date</span>
+                        <span class="summary-value" id="summaryDate">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Time</span>
+                        <span class="summary-value" id="summaryTime">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Duration</span>
+                        <span class="summary-value" id="summaryDuration">-</span>
+                    </div>
+
+                    <div class="summary-total">
+                        <span class="label">Total Amount</span>
+                        <span class="amount" id="summaryTotal">₹0</span>
+                    </div>
+
+                    <p style="font-size: 0.8rem; color: var(--charcoal-light); margin-top: 1rem; text-align: center;">
+                        * Payment can be made at the salon or online after booking
+                    </p>
+                </aside>
+            </div>
+
+            <!-- My Appointments Section -->
+            <section class="my-appointments" id="myAppointments">
+                <h2>📋 Your Upcoming Appointments</h2>
+                <div id="appointmentsList">
+                    <!-- Appointments loaded dynamically -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div class="success-modal" id="successModal">
+        <div class="success-content">
+            <div class="success-icon">✓</div>
+            <h2>Booking Submitted!</h2>
+            <p>Your appointment request has been received.</p>
+            <div class="booking-ref" id="bookingRef">LS-2026-XXXX</div>
+            <p style="font-size: 0.9rem; color: #F59E0B; font-weight: 600;">🟡 Status: Pending Admin Approval</p>
+            <p style="font-size: 0.85rem; color: #666;">You'll receive a confirmation once approved by our team.</p>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="closeModal()">View My Bookings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div id="chatbotButton" class="chatbot-button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+    </div>
+
+    <div id="chatbotModal" class="chatbot-modal">
+        <div class="chatbot-header">
+            <h3>Lush Salon Assistant</h3>
+            <button id="closeChatbot" class="close-chat">×</button>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input-container">
+            <input type="text" id="chatInput" placeholder="Ask about appointments...">
+            <button id="sendMessage" class="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script src="js/chatbot.js"></script>
+    <script>
+        /* ============================================
+           APPOINTMENT BOOKING JAVASCRIPT
+           ============================================
+           
+           PURPOSE:
+           Handle appointment booking form with
+           service, stylist, and time selection.
+           
+           TODO [BACKEND INTEGRATION]:
+           - POST /api/appointments - Create booking
+           - GET /api/appointments/slots - Available slots
+           - GET /api/appointments/user - User appointments
+           ============================================ */
+
+        // Dummy data
+        const SERVICES = [
+            { id: 1, name: 'Classic Haircut', price: 800, duration: '45 min' },
+            { id: 2, name: 'Hair Coloring', price: 3500, duration: '2-3 hrs' },
+            { id: 3, name: 'Classic Facial', price: 1500, duration: '60 min' },
+            { id: 4, name: 'Gel Manicure', price: 1200, duration: '45 min' },
+            { id: 5, name: 'Spa Pedicure', price: 1500, duration: '60 min' },
+            { id: 6, name: 'Swedish Massage', price: 2500, duration: '60 min' },
+            { id: 7, name: 'Bridal Makeup', price: 15000, duration: '4-5 hrs' },
+            { id: 8, name: 'Keratin Treatment', price: 8000, duration: '3-4 hrs' }
+        ];
+
+        const STYLISTS = [
+            { id: 0, name: 'Any Available', icon: '👤' },
+            { id: 1, name: 'Sarah', icon: '👩' },
+            { id: 2, name: 'Mike', icon: '👨' },
+            { id: 3, name: 'Emma', icon: '👩‍🦰' },
+            { id: 4, name: 'James', icon: '👨‍🦱' }
+        ];
+
+        const TIME_SLOTS = [
+            '09:00 AM', '09:30 AM', '10:00 AM', '10:30 AM',
+            '11:00 AM', '11:30 AM', '12:00 PM', '12:30 PM',
+            '02:00 PM', '02:30 PM', '03:00 PM', '03:30 PM',
+            '04:00 PM', '04:30 PM', '05:00 PM', '05:30 PM',
+            '06:00 PM', '06:30 PM', '07:00 PM', '07:30 PM'
+        ];
+
+        const MY_APPOINTMENTS = [
+            { id: 1, service: 'Hair Coloring', date: 'Jan 28, 2026', time: '10:00 AM', stylist: 'Sarah', status: 'confirmed' },
+            { id: 2, service: 'Classic Facial', date: 'Feb 02, 2026', time: '02:30 PM', stylist: 'Emma', status: 'pending' }
+        ];
+
+        // State
+        let selectedService = null;
+        let selectedStylist = 0;
+        let selectedTime = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadServices();
+            loadStylists();
+            loadTimeSlots();
+            loadMyAppointments();
+            setupDatePicker();
+
+            // Check for service from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const serviceId = urlParams.get('service');
+            if (serviceId) {
+                selectService(parseInt(serviceId));
+            }
+        });
+
+        function loadServices() {
+            const container = document.getElementById('serviceOptions');
+            container.innerHTML = SERVICES.map(service => `
+                <label class="service-option" data-id="${service.id}" onclick="selectService(${service.id})">
+                    <input type="radio" name="service" value="${service.id}">
+                    <span class="service-option-name">${service.name}</span>
+                    <span class="service-option-price">₹${service.price.toLocaleString('en-IN')} • ${service.duration}</span>
+                </label>
+            `).join('');
+        }
+
+        function loadStylists() {
+            const container = document.getElementById('stylistOptions');
+            container.innerHTML = STYLISTS.map(stylist => `
+                <label class="stylist-option ${stylist.id === 0 ? 'selected' : ''}" onclick="selectStylist(${stylist.id})">
+                    <input type="radio" name="stylist" value="${stylist.id}" ${stylist.id === 0 ? 'checked' : ''}>
+                    <div class="stylist-avatar">${stylist.icon}</div>
+                    <span class="stylist-name">${stylist.name}</span>
+                </label>
+            `).join('');
+        }
+
+        function loadTimeSlots() {
+            const container = document.getElementById('timeSlots');
+            // Randomly mark some as unavailable for demo
+            const unavailable = [2, 5, 8, 12, 15];
+            
+            container.innerHTML = TIME_SLOTS.map((time, index) => `
+                <div class="time-slot ${unavailable.includes(index) ? 'unavailable' : ''}" 
+                     onclick="${unavailable.includes(index) ? '' : `selectTime('${time}')`}">
+                    ${time}
+                </div>
+            `).join('');
+        }
+
+        function loadMyAppointments() {
+            const container = document.getElementById('appointmentsList');
+            
+            if (MY_APPOINTMENTS.length === 0) {
+                container.innerHTML = '<p style="color: var(--charcoal-light); text-align: center;">No upcoming appointments.</p>';
+                return;
+            }
+
+            container.innerHTML = MY_APPOINTMENTS.map(apt => `
+                <div class="appointment-card">
+                    <div class="appointment-info">
+                        <h4>${apt.service}</h4>
+                        <p>📅 ${apt.date} at ${apt.time} • with ${apt.stylist}</p>
+                    </div>
+                    <span class="appointment-status status-${apt.status}">${apt.status.charAt(0).toUpperCase() + apt.status.slice(1)}</span>
+                </div>
+            `).join('');
+        }
+
+        function setupDatePicker() {
+            const dateInput = document.getElementById('appointmentDate');
+            const today = new Date();
+            const maxDate = new Date();
+            maxDate.setMonth(maxDate.getMonth() + 2);
+            
+            dateInput.min = today.toISOString().split('T')[0];
+            dateInput.max = maxDate.toISOString().split('T')[0];
+            
+            dateInput.addEventListener('change', function() {
+                updateSummary();
+            });
+        }
+
+        function selectService(id) {
+            selectedService = SERVICES.find(s => s.id === id);
+            
+            // Update UI
+            document.querySelectorAll('.service-option').forEach(opt => {
+                opt.classList.toggle('selected', parseInt(opt.dataset.id) === id);
+            });
+            
+            updateSummary();
+        }
+
+        function selectStylist(id) {
+            selectedStylist = id;
+            
+            // Update UI
+            document.querySelectorAll('.stylist-option').forEach((opt, index) => {
+                opt.classList.toggle('selected', index === id);
+            });
+            
+            updateSummary();
+        }
+
+        function selectTime(time) {
+            selectedTime = time;
+            
+            // Update UI
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.toggle('selected', slot.textContent.trim() === time);
+            });
+            
+            updateSummary();
+        }
+
+        function updateSummary() {
+            document.getElementById('summaryService').textContent = selectedService ? selectedService.name : '-';
+            document.getElementById('summaryStylist').textContent = STYLISTS[selectedStylist]?.name || 'Any Available';
+            document.getElementById('summaryDuration').textContent = selectedService ? selectedService.duration : '-';
+            document.getElementById('summaryTotal').textContent = selectedService ? `₹${selectedService.price.toLocaleString('en-IN')}` : '₹0';
+            
+            const dateInput = document.getElementById('appointmentDate');
+            if (dateInput.value) {
+                const date = new Date(dateInput.value);
+                document.getElementById('summaryDate').textContent = date.toLocaleDateString('en-IN', { dateStyle: 'medium' });
+            }
+            
+            document.getElementById('summaryTime').textContent = selectedTime || '-';
+        }
+
+        // Form submission
+        document.getElementById('appointmentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!selectedService) {
+                alert('Please select a service');
+                return;
+            }
+            
+            const dateInput = document.getElementById('appointmentDate');
+            if (!dateInput.value) {
+                alert('Please select a date');
+                return;
+            }
+            
+            if (!selectedTime) {
+                alert('Please select a time slot');
+                return;
+            }
+
+            // Get customer ID from localStorage
+            const customerId = parseInt(localStorage.getItem('userId'));
+            if (!customerId) {
+                alert('Please log in to book an appointment');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Combine date and time into a single DateTime
+            const timeMatch = selectedTime.match(/(\d+):(\d+)\s*(AM|PM)/i);
+            if (!timeMatch) {
+                alert('Invalid time format');
+                return;
+            }
+            
+            let hours = parseInt(timeMatch[1]);
+            const minutes = parseInt(timeMatch[2]);
+            const period = timeMatch[3].toUpperCase();
+            
+            // Convert to 24-hour format
+            if (period === 'PM' && hours !== 12) {
+                hours += 12;
+            } else if (period === 'AM' && hours === 12) {
+                hours = 0;
+            }
+            
+            const bookingDateTime = new Date(dateInput.value);
+            bookingDateTime.setHours(hours, minutes, 0, 0);
+            
+            console.log('[BOOKING] Customer ID:', customerId);
+            console.log('[BOOKING] Service:', selectedService.name);
+            console.log('[BOOKING] Booking Date:', bookingDateTime.toISOString());
+
+            const bookingData = {
+                customerId: customerId,
+                service: selectedService.name,
+                bookingDate: bookingDateTime.toISOString(),
+                notes: document.getElementById('notes')?.value || ''
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/appointments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(bookingData)
+                });
+
+                console.log('Booking Response Status:', response.status);
+                const result = await response.json();
+                console.log('Booking Response:', result);
+
+                if (response.ok) {
+                    // Generate booking reference using the actual booking ID
+                    const ref = 'LS-2026-' + (result.bookingId || Math.random().toString(36).substr(2, 4).toUpperCase());
+                    document.getElementById('bookingRef').textContent = ref;
+                    
+                    // Show success modal
+                    document.getElementById('successModal').classList.add('active');
+                } else {
+                    alert('Failed to book appointment: ' + (result.message || 'Please try again'));
+                }
+            } catch (error) {
+                console.error('Error booking appointment:', error);
+                alert('An error occurred while booking. Please try again.');
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('successModal').classList.remove('active');
+            // Redirect to customer dashboard to see the new booking
+            window.location.href = 'customer-dashboard.html';
+        }
+
+        // Expose functions
+        window.selectService = selectService;
+        window.selectStylist = selectStylist;
+        window.selectTime = selectTime;
+        window.closeModal = closeModal;
+    </script>
+    <!-- Static full navbar in use; dynamic navbar disabled -->
+    <script src="js/auth.js?v=20260209"></script>
+</body>
+</html>

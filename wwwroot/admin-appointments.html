@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Appointments - Lush Salon Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose-gold: #B76E79;
+            --rose-gold-light: #D4949D;
+            --cream: #FDF8F5;
+            --charcoal: #2D2D2D;
+            --charcoal-light: #4A4A4A;
+            --white: #FFFFFF;
+            --success: #4CAF50;
+            --danger: #F44336;
+            --warning: #FF9800;
+            --info: #2196F3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.6;
+        }
+
+        /* Top Navbar */
+        :root { --nav-bg:#FFFFFF; --nav-text:#2D2D2D; --nav-accent:#B76E79; --nav-hover:#FDF8F5; --nav-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .main-navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:var(--nav-bg);box-shadow:var(--nav-shadow);position:sticky;top:0;z-index:1000;width:100%;box-sizing:border-box;margin:0 auto;max-width:1400px}
+        .navbar-logo a{display:flex;align-items:center;text-decoration:none;gap:.5rem}
+        .logo-icon{font-size:1.8rem;color:var(--nav-accent)}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--nav-text);letter-spacing:1px}
+        .navbar-menu{display:flex;list-style:none;margin:0;padding:0;gap:.5rem}
+        .navbar-menu li a{display:block;padding:.75rem 1.25rem;text-decoration:none;color:var(--nav-text);font-family:'Inter',sans-serif;font-size:.95rem;font-weight:500;border-radius:8px;transition:all .3s ease}
+        .navbar-menu li a:hover,.navbar-menu li a.active{background:var(--nav-hover);color:var(--nav-accent)}
+        .navbar-auth{display:flex;gap:.75rem}
+        .nav-btn{padding:.6rem 1.5rem;border-radius:25px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s ease;text-decoration:none;border:none}
+        .nav-btn-logout{background:var(--nav-accent);color:#fff;border:2px solid var(--nav-accent)}
+        .nav-btn-logout:hover{background:#a25d67;border-color:#a25d67}
+        .navbar-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:5px}
+        .toggle-bar{width:25px;height:3px;background:var(--nav-text);border-radius:2px;transition:all .3s ease}
+        @media (max-width:768px){.navbar-toggle{display:flex}.navbar-menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:1rem;box-shadow:var(--nav-shadow)}.navbar-menu.active{display:flex}.navbar-auth{display:none}.navbar-auth.active{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;margin-top:-1rem;padding:1rem;background:var(--nav-bg)}}
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            padding-top: 100px
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+        }
+
+        .page-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--charcoal);
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-controls select,
+        .filter-controls input {
+            padding: 0.75rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .filter-controls input {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-reject {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-reject:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* Appointments Table */
+        .appointments-table {
+            width: 100%;
+            background: var(--white);
+            border-collapse: collapse;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .appointments-table thead {
+            background: var(--charcoal);
+            color: var(--white);
+        }
+
+        .appointments-table th {
+            padding: 1.25rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .appointments-table td {
+            padding: 1.25rem;
+            border-top: 1px solid #eee;
+        }
+
+        .appointments-table tbody tr:hover {
+            background: var(--cream);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #FFF3CD;
+            color: #856404;
+        }
+
+        .status-confirmed {
+            background: #D4EDDA;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background: #F8D7DA;
+            color: #721C24;
+        }
+
+        .status-completed {
+            background: #D1ECF1;
+            color: #0C5460;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-buttons .btn {
+            margin: 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--charcoal-light);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            color: var(--charcoal-light);
+        }
+
+        .no-data h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--charcoal-light);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--rose-gold);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--charcoal);
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-body label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .modal-body textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 100px;
+            margin-bottom: 1rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .modal-footer .btn {
+            margin: 0;
+        }
+
+        .btn-cancel {
+            background: #999;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #777;
+        }
+
+        @media (max-width: 768px) {
+            .appointments-table {
+                font-size: 0.85rem;
+            }
+
+            .appointments-table th,
+            .appointments-table td {
+                padding: 0.75rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons .btn {
+                width: 100%;
+            }
+
+            .filter-controls {
+                flex-direction: column;
+            }
+
+            .filter-controls input {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- TOP NAVBAR -->
+    <nav class="main-navbar" id="main-navbar">
+        <div class="navbar-logo">
+            <a href="index.html">
+                <span class="logo-icon">✂️</span>
+                <span class="logo-text">LUSH SALON</span>
+            </a>
+        </div>
+        <ul class="navbar-menu" id="nav-menu">
+            <li><a href="admin-dashboard.html">Dashboard</a></li>
+            <li><a href="admin-appointments.html" class="active">Manage Appointments</a></li>
+            <li><a href="admin-services.html">Manage Services</a></li>
+            <li><a href="admin-customers.html">Customers</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="admin-faq.html">FAQs</a></li>
+            <li><a href="admin-feedback.html">Feedback</a></li>
+        </ul>
+        <div class="navbar-auth" id="nav-auth">
+            <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </nav>
+    <script>
+        document.getElementById('navbar-toggle')?.addEventListener('click',function(){
+            document.getElementById('nav-menu').classList.toggle('active');
+            document.getElementById('nav-auth').classList.toggle('active');
+        });
+    </script>
+
+    <!-- Main Content -->
+    <main class="main-content">
+            <div class="page-header">
+                <h1>Manage Appointments</h1>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <h3>Total Appointments</h3>
+                    <div class="value" id="totalCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending</h3>
+                    <div class="value" id="pendingCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Confirmed</h3>
+                    <div class="value" id="confirmedCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Completed</h3>
+                    <div class="value" id="completedCount">0</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-controls">
+                <input type="text" id="searchInput" placeholder="Search by customer name, service, or email...">
+                <select id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <!-- Appointments Table -->
+            <div id="appointmentsContainer">
+                <div class="loading">Loading appointments...</div>
+            </div>
+    </main>
+
+    <!-- Rejection Modal -->
+    <div id="rejectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Reject Appointment</h2>
+            </div>
+            <div class="modal-body">
+                <p><strong>Customer:</strong> <span id="rejectCustomerName"></span></p>
+                <p><strong>Service:</strong> <span id="rejectService"></span></p>
+                <p><strong>Date & Time:</strong> <span id="rejectDateTime"></span></p>
+                <label for="rejectReason">Reason for Rejection:</label>
+                <textarea id="rejectReason" placeholder="Enter reason for rejection..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeRejectModal()">Cancel</button>
+                <button class="btn btn-reject" onclick="confirmReject()">Reject Appointment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth & API -->
+    <script src="js/auth.js?v=20260209"></script>
+    <script>
+        const API_URL = window.location.origin + '/api';
+        let allAppointments = [];
+        let currentRejectingBookingId = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auth check
+            if (typeof checkAuth === 'function') {
+                setTimeout(() => {
+                    checkAuth('admin');
+                }, 300);
+            }
+
+            loadAppointments();
+
+            // Event listeners
+            document.getElementById('searchInput').addEventListener('input', filterAppointments);
+            document.getElementById('statusFilter').addEventListener('change', filterAppointments);
+        });
+
+        async function loadAppointments() {
+            try {
+                const response = await fetch(`${API_URL}/admin/all-bookings`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    allAppointments = data.data || [];
+                    updateStats();
+                    renderAppointments(allAppointments);
+                } else {
+                    showNoData('Error loading appointments: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error loading appointments:', error);
+                showNoData('Failed to load appointments');
+            }
+        }
+
+        function updateStats() {
+            const total = allAppointments.length;
+            const pending = allAppointments.filter(a => a.status === 'Pending').length;
+            const confirmed = allAppointments.filter(a => a.status === 'Confirmed').length;
+            const completed = allAppointments.filter(a => a.status === 'Completed').length;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('confirmedCount').textContent = confirmed;
+            document.getElementById('completedCount').textContent = completed;
+        }
+
+        function filterAppointments() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            let filtered = allAppointments.filter(appointment => {
+                const matchesSearch = !searchTerm || 
+                    appointment.customerName.toLowerCase().includes(searchTerm) ||
+                    appointment.service.toLowerCase().includes(searchTerm);
+                
+                const matchesStatus = !statusFilter || appointment.status === statusFilter;
+
+                return matchesSearch && matchesStatus;
+            });
+
+            renderAppointments(filtered);
+        }
+
+        function renderAppointments(appointments) {
+            const container = document.getElementById('appointmentsContainer');
+
+            if (appointments.length === 0) {
+                container.innerHTML = '<div class="no-data"><h3>No appointments found</h3><p>Try adjusting your filters</p></div>';
+                return;
+            }
+
+            const html = `
+                <table class="appointments-table">
+                    <thead>
+                        <tr>
+                            <th>Customer Name</th>
+                            <th>Service</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${appointments.map(apt => `
+                            <tr>
+                                <td><strong>${apt.customerName}</strong></td>
+                                <td>${apt.service}</td>
+                                <td>${formatDateTime(apt.bookingDate)}</td>
+                                <td><span class="status-badge status-${apt.status.toLowerCase()}">${apt.status}</span></td>
+                                <td>${apt.customerEmail || 'N/A'}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        ${apt.status === 'Pending' ? `
+                                            <button class="btn btn-approve btn-small" onclick="approveAppointment(${apt.bookingId})">✓ Approve</button>
+                                            <button class="btn btn-reject btn-small" onclick="openRejectModal(${apt.bookingId}, '${apt.customerName}', '${apt.service}', '${apt.bookingDate}')">✗ Reject</button>
+                                        ` : `
+                                            <button class="btn btn-small" style="background: #999; color: white;" disabled>${apt.status}</button>
+                                        `}
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        async function approveAppointment(bookingId) {
+            if (!confirm('Are you sure you want to approve this appointment?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/admin/approve-booking/${bookingId}`, {
+                    method: 'PUT'
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('✓ Appointment approved successfully!');
+                    loadAppointments();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error approving appointment:', error);
+                alert('Failed to approve appointment');
+            }
+        }
+
+        function openRejectModal(bookingId, customerName, service, bookingDate) {
+            currentRejectingBookingId = bookingId;
+            document.getElementById('rejectCustomerName').textContent = customerName;
+            document.getElementById('rejectService').textContent = service;
+            document.getElementById('rejectDateTime').textContent = formatDateTime(bookingDate);
+            document.getElementById('rejectReason').value = '';
+            document.getElementById('rejectModal').classList.add('active');
+        }
+
+        function closeRejectModal() {
+            document.getElementById('rejectModal').classList.remove('active');
+            currentRejectingBookingId = null;
+        }
+
+        async function confirmReject() {
+            const reason = document.getElementById('rejectReason').value.trim();
+
+            if (!reason) {
+                alert('Please enter a reason for rejection');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/admin/reject-booking/${currentRejectingBookingId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reason: reason })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('✗ Appointment rejected successfully!');
+                    closeRejectModal();
+                    loadAppointments();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error rejecting appointment:', error);
+                alert('Failed to reject appointment');
+            }
+        }
+
+        function showNoData(message) {
+            const container = document.getElementById('appointmentsContainer');
+            container.innerHTML = `<div class="no-data"><h3>${message}</h3></div>`;
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeRejectModal();
+            }
+        });
+    </script>
+</body>
+</html>

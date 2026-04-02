@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Try-On - Lush Salon</title>
+    
+    <!-- ============================================
+         VIRTUAL HAIRSTYLE TRY-ON PAGE
+         ============================================
+         
+         PURPOSE:
+         Allows customers to preview different hairstyles
+         on their own photos before booking an appointment.
+         
+         FEATURES:
+         - Upload photo from device
+         - Capture photo using webcam (HTML5 getUserMedia)
+         - Overlay hairstyle images on user's photo
+         - Resize and position hairstyle
+         - Switch between different styles
+         
+         LIMITATIONS:
+         - No AI/ML face detection (manual positioning)
+         - No automatic face alignment
+         - Hairstyle images require transparent backgrounds
+         - Works best with front-facing photos
+         
+         FUTURE SCOPE:
+         - Integrate face detection API (face-api.js or TensorFlow.js)
+         - Add AR capabilities using WebXR
+         - Auto-position hairstyles based on face landmarks
+         - Add hair color preview functionality
+         - Save and share styled photos
+         
+         BACKEND INTEGRATION POINTS:
+         - [TODO] GET /api/hairstyles - Fetch available hairstyle images
+         - [TODO] POST /api/tryon/save - Save styled photo to user profile
+         - [TODO] POST /api/tryon/share - Generate shareable link
+         ============================================ -->
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/virtual-tryon.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- FULL CUSTOMER NAVBAR (Identical across customer pages) -->
+    <nav class="main-navbar" id="main-navbar">
+        <div class="navbar-logo">
+            <a href="index.html">
+                <span class="logo-icon">✂️</span>
+                <span class="logo-text">LUSH SALON</span>
+            </a>
+        </div>
+        <ul class="navbar-menu" id="nav-menu">
+            <li><a href="customer-dashboard.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="appointment.html">Book Appointment</a></li>
+            <li><a href="customer-dashboard.html#my-bookings">My Bookings</a></li>
+            <li><a href="customer-dashboard.html#profile">Profile</a></li>
+        </ul>
+        <div class="navbar-auth" id="nav-auth">
+            <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </nav>
+    <style>
+        :root { --nav-bg:#FFFFFF; --nav-text:#2D2D2D; --nav-accent:#B76E79; --nav-hover:#FDF8F5; --nav-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .main-navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:var(--nav-bg);box-shadow:var(--nav-shadow);position:sticky;top:0;z-index:1000;width:100%;box-sizing:border-box;margin:0 auto;max-width:1400px;min-height:70px;flex-wrap:nowrap}
+        .navbar-logo{flex-shrink:0}
+        .navbar-logo a{display:flex;align-items:center;text-decoration:none;gap:.5rem;white-space:nowrap}
+        .logo-icon{font-size:1.8rem;color:var(--nav-accent);flex-shrink:0}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--nav-text);letter-spacing:1px;flex-shrink:0}
+        .navbar-menu{display:flex;list-style:none;margin:0;padding:0;gap:.5rem;flex:1;justify-content:center;flex-wrap:nowrap}
+        .navbar-menu li{white-space:nowrap}
+        .navbar-menu li a{display:block;padding:.75rem 1.25rem;text-decoration:none;color:var(--nav-text);font-family:'Inter',sans-serif;font-size:.95rem;font-weight:500;border-radius:8px;transition:all .3s ease}
+        .navbar-menu li a:hover{background:var(--nav-hover);color:var(--nav-accent)}
+        .navbar-auth{display:flex;gap:.75rem;flex-shrink:0}
+        .nav-btn{padding:.6rem 1.5rem;border-radius:25px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s ease;text-decoration:none;border:none;white-space:nowrap}
+        .nav-btn-logout{background:var(--nav-accent);color:#fff;border:2px solid var(--nav-accent)}
+        .nav-btn-logout:hover{background:#a25d67;border-color:#a25d67}
+        .navbar-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:5px;flex-shrink:0}
+        .toggle-bar{width:25px;height:3px;background:var(--nav-text);border-radius:2px;transition:all .3s ease}
+        @media (max-width:768px){.navbar-toggle{display:flex}.navbar-menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:1rem;box-shadow:var(--nav-shadow);flex:none}.navbar-menu.active{display:flex}.navbar-auth{display:none}.navbar-auth.active{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;margin-top:-1rem;padding:1rem;background:var(--nav-bg)}}
+    </style>
+    <script>
+        // Reset navbar menu on page load
+        window.addEventListener('load', function() {
+            document.getElementById('nav-menu')?.classList.remove('active');
+            document.getElementById('nav-auth')?.classList.remove('active');
+        });
+        document.getElementById('navbar-toggle')?.addEventListener('click',function(){
+            document.getElementById('nav-menu').classList.toggle('active');
+            document.getElementById('nav-auth').classList.toggle('active');
+        });
+    </script>
+
+    <!-- Main Content -->
+    <main class="tryon-main">
+        <div class="tryon-container">
+            <!-- Header Section -->
+            <section class="tryon-header">
+                <h1 class="tryon-title">
+                    ✨ Virtual <span class="accent">Hairstyle</span> Try-On
+                </h1>
+                <p class="tryon-subtitle">
+                    Preview different hairstyles on your photo before your appointment. 
+                    Upload a clear front-facing photo for best results.
+                </p>
+                <div class="beta-badge">
+                    <span>🧪 SIMULATION MODE</span>
+                    <p>This is a visual preview tool. No AI face detection.</p>
+                </div>
+            </section>
+
+            <!-- Instructions Panel -->
+            <section class="instructions-panel">
+                <h3>📋 How to Use</h3>
+                <div class="instructions-grid">
+                    <div class="instruction-step">
+                        <span class="step-number">1</span>
+                        <p>Upload a front-facing photo or capture using webcam</p>
+                    </div>
+                    <div class="instruction-step">
+                        <span class="step-number">2</span>
+                        <p>Select a hairstyle from the gallery below</p>
+                    </div>
+                    <div class="instruction-step">
+                        <span class="step-number">3</span>
+                        <p>Drag to position and use slider to resize</p>
+                    </div>
+                    <div class="instruction-step">
+                        <span class="step-number">4</span>
+                        <p>Download or book the style you love!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Try-On Area -->
+            <section class="tryon-workspace">
+                <!-- Left Panel: Photo Upload/Capture -->
+                <div class="upload-panel">
+                    <h3>📷 Your Photo</h3>
+                    
+                    <div class="upload-options">
+                        <label class="upload-btn" for="photoUpload">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            Upload Photo
+                        </label>
+                        <input type="file" id="photoUpload" accept="image/*" style="display:none;">
+                        
+                        <button class="upload-btn webcam-btn" id="webcamBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                <circle cx="12" cy="13" r="4"></circle>
+                            </svg>
+                            Use Webcam
+                        </button>
+                    </div>
+
+                    <!-- Webcam Modal -->
+                    <div id="webcamModal" class="webcam-modal" style="display:none;">
+                        <div class="webcam-container">
+                            <h3>📸 Capture Your Photo</h3>
+                            <video id="webcamVideo" autoplay playsinline></video>
+                            <div class="webcam-controls">
+                                <button id="captureBtn" class="btn btn-primary">📷 Capture</button>
+                                <button id="closeWebcamBtn" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Photo Preview -->
+                    <div class="photo-placeholder" id="photoPlaceholder">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <p>Upload or capture a photo to get started</p>
+                        <small>Use a clear, front-facing photo for best results</small>
+                    </div>
+                </div>
+
+                <!-- Center Panel: Canvas Area -->
+                <div class="canvas-panel">
+                    <h3>🎨 Preview Area</h3>
+                    <div class="canvas-wrapper" id="canvasWrapper">
+                        <canvas id="tryonCanvas"></canvas>
+                        <div class="canvas-overlay" id="canvasOverlay">
+                            <p>Upload a photo to start trying on hairstyles</p>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="tryon-controls" id="tryonControls" style="display:none;">
+                        <div class="control-group">
+                            <label for="hairstyleSize">Size</label>
+                            <input type="range" id="hairstyleSize" min="50" max="300" value="150">
+                            <span id="sizeValue">150%</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="hairstyleOpacity">Opacity</label>
+                            <input type="range" id="hairstyleOpacity" min="50" max="100" value="100">
+                            <span id="opacityValue">100%</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="hairstyleRotation">Rotation</label>
+                            <input type="range" id="hairstyleRotation" min="-30" max="30" value="0">
+                            <span id="rotationValue">0°</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="canvas-actions" id="canvasActions" style="display:none;">
+                        <button class="btn btn-secondary" id="resetBtn">
+                            🔄 Reset Position
+                        </button>
+                        <button class="btn btn-primary" id="downloadBtn">
+                            📥 Download Image
+                        </button>
+                        <button class="btn btn-primary" id="bookBtn">
+                            📅 Book This Style
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Hairstyle Gallery -->
+                <div class="styles-panel">
+                    <h3>💇 Hairstyles</h3>
+                    <p class="styles-hint">Click a style to preview it on your photo</p>
+                    
+                    <!-- Category Tabs -->
+                    <div class="style-categories">
+                        <button class="category-tab active" data-category="all">All</button>
+                        <button class="category-tab" data-category="short">Short</button>
+                        <button class="category-tab" data-category="medium">Medium</button>
+                        <button class="category-tab" data-category="long">Long</button>
+                        <button class="category-tab" data-category="curly">Curly</button>
+                    </div>
+
+                    <!-- Hairstyle Gallery -->
+                    <div class="styles-gallery" id="stylesGallery">
+                        <!-- Hairstyles will be loaded dynamically -->
+                    </div>
+
+                    <p class="styles-note">
+                        <strong>💡 Tip:</strong> Drag the hairstyle to position it correctly on your photo.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Tips Section -->
+            <section class="tips-section">
+                <h3>📸 Tips for Best Results</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <span class="tip-icon">🌟</span>
+                        <h4>Good Lighting</h4>
+                        <p>Use natural light or well-lit areas for clear photos</p>
+                    </div>
+                    <div class="tip-card">
+                        <span class="tip-icon">👤</span>
+                        <h4>Face Forward</h4>
+                        <p>Look directly at the camera with a neutral expression</p>
+                    </div>
+                    <div class="tip-card">
+                        <span class="tip-icon">🎯</span>
+                        <h4>Center Your Face</h4>
+                        <p>Position your face in the center of the photo</p>
+                    </div>
+                    <div class="tip-card">
+                        <span class="tip-icon">💈</span>
+                        <h4>Pull Back Hair</h4>
+                        <p>Tie back your current hair for better overlay results</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Book CTA -->
+            <section class="book-cta">
+                <h2>Found Your Perfect Style?</h2>
+                <p>Book an appointment with our expert stylists to bring your vision to life!</p>
+                <a href="customer-dashboard.html#bookAppointment" class="btn btn-primary">
+                    📅 Book Appointment Now
+                </a>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="tryon-footer">
+        <p>© 2024 Lush Salon. Virtual Try-On is a simulation tool for preview purposes only.</p>
+        <p>Actual results may vary based on hair texture, face shape, and stylist expertise.</p>
+    </footer>
+
+    <!-- Chatbot (reuse from main site) -->
+    <div id="chatbotButton" class="chatbot-button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+    </div>
+
+    <div id="chatbotModal" class="chatbot-modal">
+        <div class="chatbot-header">
+            <h3>Lush Salon Assistant</h3>
+            <button id="closeChatbot" class="close-chat">×</button>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input-container">
+            <input type="text" id="chatInput" placeholder="Ask me anything...">
+            <button id="sendMessage" class="send-btn">Send</button>
+        </div>
+    </div>
+
+    <!-- Load navbar component dynamically -->
+    <!-- Static full navbar in use; dynamic navbar disabled -->
+    <script src="js/auth.js?v=20260209"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/virtual-tryon.js"></script>
+</body>
+</html>

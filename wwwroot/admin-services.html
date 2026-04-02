@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Services - Admin - Lush Salon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =============================================
+           ADMIN SERVICE MANAGEMENT - STANDALONE STYLES
+           ============================================= */
+        
+        :root {
+            --rose-gold: #B76E79;
+            --rose-gold-light: #D4949D;
+            --cream: #FDF8F5;
+            --charcoal: #2D2D2D;
+            --charcoal-light: #4A4A4A;
+            --white: #FFFFFF;
+            --green: #22C55E;
+            --red: #EF4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Main Layout */
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            padding-top: 100px;
+        }
+
+        /* Page Header */
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: var(--charcoal-light);
+            font-size: 1rem;
+        }
+
+        /* Card Container */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--cream);
+        }
+
+        .card-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--charcoal);
+            margin: 0;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.75rem;
+            border: 1px solid rgba(183, 110, 121, 0.2);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--rose-gold);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--rose-gold);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #a25d67;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--charcoal);
+            border: 1px solid var(--charcoal-light);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--rose-gold);
+            color: var(--rose-gold);
+        }
+
+        .btn-success {
+            background: var(--green);
+            color: white;
+            font-size: 0.85rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .btn-danger {
+            background: var(--red);
+            color: white;
+            font-size: 0.85rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .btn-success:hover {
+            background: #16a34a;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* Data Table */
+        .services-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .services-table thead {
+            background: var(--cream);
+        }
+
+        .services-table th {
+            text-align: left;
+            padding: 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--charcoal-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .services-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--cream);
+            font-size: 0.95rem;
+            color: var(--charcoal);
+        }
+
+        .services-table tbody tr:hover {
+            background: rgba(183, 110, 121, 0.03);
+        }
+
+        .services-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .status-active {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22C55E;
+        }
+
+        .status-inactive {
+            background: rgba(239, 68, 68, 0.1);
+            color: #EF4444;
+        }
+
+        /* Action Buttons in Table */
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Form Toggle */
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        /* Success/Error Messages */
+        .message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .message.success {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22C55E;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .message.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #EF4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .message.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-wrapper {
+                padding: 1rem;
+                padding-top: 80px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .services-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .action-btns {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- FULL ADMIN NAVBAR (Identical across admin pages) -->
+    <nav class="main-navbar" id="main-navbar">
+        <div class="navbar-logo">
+            <a href="index.html">
+                <span class="logo-icon">✂️</span>
+                <span class="logo-text">LUSH SALON</span>
+            </a>
+        </div>
+        <ul class="navbar-menu" id="nav-menu">
+            <li><a href="admin-dashboard.html">Dashboard</a></li>
+            <li><a href="admin-appointments.html">Manage Appointments</a></li>
+            <li><a href="admin-services.html" class="active">Manage Services</a></li>
+            <li><a href="admin-customers.html">Customers</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="admin-faq.html">FAQs</a></li>
+            <li><a href="admin-feedback.html">Feedback</a></li>
+        </ul>
+        <div class="navbar-auth" id="nav-auth">
+            <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </nav>
+    <style>
+        :root { --nav-bg:#FFFFFF; --nav-text:#2D2D2D; --nav-accent:#B76E79; --nav-hover:#FDF8F5; --nav-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .main-navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:var(--nav-bg);box-shadow:var(--nav-shadow);position:sticky;top:0;z-index:1000;width:100%;box-sizing:border-box;margin:0 auto;max-width:1400px}
+        .navbar-logo a{display:flex;align-items:center;text-decoration:none;gap:.5rem}
+        .logo-icon{font-size:1.8rem;color:var(--nav-accent)}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--nav-text);letter-spacing:1px}
+        .navbar-menu{display:flex;list-style:none;margin:0;padding:0;gap:.5rem}
+        .navbar-menu li a{display:block;padding:.75rem 1.25rem;text-decoration:none;color:var(--nav-text);font-family:'Inter',sans-serif;font-size:.95rem;font-weight:500;border-radius:8px;transition:all .3s ease}
+        .navbar-menu li a:hover{background:var(--nav-hover);color:var(--nav-accent)}
+        .navbar-auth{display:flex;gap:.75rem}
+        .nav-btn{padding:.6rem 1.5rem;border-radius:25px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s ease;text-decoration:none;border:none}
+        .nav-btn-logout{background:var(--nav-accent);color:#fff;border:2px solid var(--nav-accent)}
+        .nav-btn-logout:hover{background:#a25d67;border-color:#a25d67}
+        .navbar-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:5px}
+        .toggle-bar{width:25px;height:3px;background:var(--nav-text);border-radius:2px;transition:all .3s ease}
+        @media (max-width:768px){.navbar-toggle{display:flex}.navbar-menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:1rem;box-shadow:var(--nav-shadow)}.navbar-menu.active{display:flex}.navbar-auth{display:none}.navbar-auth.active{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;margin-top:-1rem;padding:1rem;background:var(--nav-bg)}}
+    </style>
+    <script>
+        document.getElementById('navbar-toggle')?.addEventListener('click',function(){
+            document.getElementById('nav-menu').classList.toggle('active');
+            document.getElementById('nav-auth').classList.toggle('active');
+        });
+    </script>
+
+    <!-- Main Content -->
+    <div class="page-wrapper">
+        
+        <!-- Page Header -->
+        <header class="page-header">
+            <h1>Manage Services 🛠️</h1>
+            <p>Add, edit, and manage salon services</p>
+        </header>
+
+        <!-- Success/Error Message -->
+        <div id="message" class="message"></div>
+
+        <!-- Add New Service Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2>➕ Add New Service</h2>
+                <button class="btn btn-secondary" id="toggleFormBtn" onclick="toggleAddForm()">
+                    <span id="toggleBtnText">Show Form</span>
+                </button>
+            </div>
+
+            <!-- Add Service Form (Initially Hidden) -->
+            <div id="addServiceForm" class="form-section">
+                <form id="serviceForm" onsubmit="addService(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="serviceName">Service Name *</label>
+                            <input type="text" id="serviceName" placeholder="e.g., Hair Cut & Styling" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+                            <select id="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Hair">Hair</option>
+                                <option value="Facial">Facial</option>
+                                <option value="Spa">Spa</option>
+                                <option value="Nails">Nails</option>
+                                <option value="Makeup">Makeup</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="price">Price (₹) *</label>
+                            <input type="number" id="price" placeholder="e.g., 500" min="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="duration">Duration (minutes) *</label>
+                            <input type="number" id="duration" placeholder="e.g., 45" min="15" step="15" required>
+                        </div>
+
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label for="description">Description</label>
+                            <textarea id="description" placeholder="Brief description of the service"></textarea>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-primary">
+                            💾 Save Service
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="toggleAddForm()">
+                            ❌ Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Existing Services Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2>📋 All Services</h2>
+            </div>
+
+            <table class="services-table">
+                <thead>
+                    <tr>
+                        <th>Service Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="servicesTableBody">
+                    <!-- Dummy Data - Will be populated by JavaScript -->
+                    <tr>
+                        <td>Hair Cut & Styling</td>
+                        <td>Hair</td>
+                        <td>₹500</td>
+                        <td>45 min</td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn btn-success" onclick="editService(1)">✏️ Edit</button>
+                                <button class="btn btn-danger" onclick="toggleServiceStatus(1)">🚫 Disable</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Bridal Makeup</td>
+                        <td>Makeup</td>
+                        <td>₹8,000</td>
+                        <td>180 min</td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn btn-success" onclick="editService(2)">✏️ Edit</button>
+                                <button class="btn btn-danger" onclick="toggleServiceStatus(2)">🚫 Disable</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Facial Treatment</td>
+                        <td>Facial</td>
+                        <td>₹1,200</td>
+                        <td>60 min</td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn btn-success" onclick="editService(3)">✏️ Edit</button>
+                                <button class="btn btn-danger" onclick="toggleServiceStatus(3)">🚫 Disable</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Hair Coloring</td>
+                        <td>Hair</td>
+                        <td>₹2,500</td>
+                        <td>90 min</td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn btn-success" onclick="editService(4)">✏️ Edit</button>
+                                <button class="btn btn-danger" onclick="toggleServiceStatus(4)">🚫 Disable</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Manicure & Pedicure</td>
+                        <td>Nails</td>
+                        <td>₹800</td>
+                        <td>60 min</td>
+                        <td><span class="status-badge status-inactive">Inactive</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn btn-success" onclick="editService(5)">✏️ Edit</button>
+                                <button class="btn btn-primary" onclick="toggleServiceStatus(5)">✅ Enable</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <!-- Static full navbar in use; dynamic navbar disabled -->
+    <script src="js/auth.js?v=20260209"></script>
+    <script>
+        /**
+         * ADMIN SERVICE MANAGEMENT SCRIPTS
+         * =================================
+         * Handles service CRUD operations for admin users.
+         * Currently uses dummy data - marked for backend integration.
+         */
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            if (typeof checkAuth === 'function') {
+                setTimeout(() => {
+                    checkAuth('admin');
+                }, 100);
+            }
+
+            // Check admin role
+            const role = localStorage.getItem('userRole');
+            if (role !== 'admin') {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            console.log('Admin services page loaded');
+            loadServices(); // Load services on page load
+        });
+
+        /**
+         * Load Services from Backend
+         */
+        async function loadServices() {
+            try {
+                const response = await fetch(`${API_URL}/services`);
+                const services = await response.json();
+
+                const tbody = document.getElementById('servicesTableBody');
+                
+                if (!services || services.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--charcoal-light);">No services found. Add a new service to get started!</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = services.map(service => {
+                    const statusBadge = service.isActive ? 
+                        '<span class="status-badge status-active">Active</span>' : 
+                        '<span class="status-badge status-inactive">Inactive</span>';
+                    
+                    const toggleBtn = service.isActive ? 
+                        `<button class="btn btn-danger" onclick="toggleServiceStatus(${service.serviceId})">🚫 Disable</button>` : 
+                        `<button class="btn btn-primary" onclick="toggleServiceStatus(${service.serviceId})">✅ Enable</button>`;
+
+                    return `
+                        <tr>
+                            <td>${service.serviceName}</td>
+                            <td>${service.category || 'Uncategorized'}</td>
+                            <td>₹${service.price.toLocaleString('en-IN')}</td>
+                            <td>${service.duration} min</td>
+                            <td>${statusBadge}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-success" onclick="editService(${service.serviceId})">✏️ Edit</button>
+                                    ${toggleBtn}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading services:', error);
+                document.getElementById('servicesTableBody').innerHTML = 
+                    '<tr><td colspan="6" style="text-align:center;color:red;">Error loading services. Please refresh the page.</td></tr>';
+            }
+        }
+
+        /**
+         * Toggle Add Service Form Visibility
+         */
+        function toggleAddForm() {
+            const form = document.getElementById('addServiceForm');
+            const btnText = document.getElementById('toggleBtnText');
+            
+            if (form.classList.contains('active')) {
+                form.classList.remove('active');
+                btnText.textContent = 'Show Form';
+            } else {
+                form.classList.add('active');
+                btnText.textContent = 'Hide Form';
+            }
+        }
+
+        /**
+         * Add New Service (Dummy Implementation)
+         * TODO [BACKEND INTEGRATION]: POST /api/services
+         */
+        async function addService(event) {
+            event.preventDefault();
+
+            // Get form values
+            const serviceName = document.getElementById('serviceName').value;
+            const category = document.getElementById('category').value;
+            const price = parseFloat(document.getElementById('price').value);
+            const duration = parseInt(document.getElementById('duration').value);
+            const description = document.getElementById('description').value;
+
+            try {
+                const response = await fetch(`${API_URL}/services`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ serviceName, category, price, duration, description })
+                });
+
+                if (response.ok) {
+                    showMessage('Service added successfully!', 'success');
+                    document.getElementById('serviceForm').reset();
+                    toggleAddForm();
+                    loadServices(); // Reload the services list
+                } else {
+                    const error = await response.json();
+                    showMessage('Failed to add service: ' + (error.message || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error adding service:', error);
+                showMessage('Error adding service. Please try again.', 'error');
+            }
+        }
+
+        /**
+         * Edit Service - Load service data into form for editing
+         */
+        async function editService(serviceId) {
+            try {
+                // Fetch service details
+                const response = await fetch(`${API_URL}/services/${serviceId}`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load service details');
+                }
+                
+                const service = await response.json();
+                
+                // Populate form with existing data
+                document.getElementById('serviceName').value = service.serviceName;
+                document.getElementById('category').value = service.category || '';
+                document.getElementById('price').value = service.price;
+                document.getElementById('duration').value = service.duration;
+                document.getElementById('description').value = service.description || '';
+                
+                // Show the form if it's hidden
+                const form = document.getElementById('addServiceForm');
+                if (!form.classList.contains('active')) {
+                    toggleAddForm();
+                }
+                
+                // Scroll to the form
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+                // Store service ID for update
+                document.getElementById('serviceForm').dataset.editId = serviceId;
+                
+                // Change form submit to update instead of add
+                const submitBtn = document.querySelector('#serviceForm button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.textContent = '💾 Update Service';
+                }
+                
+                // Change form header
+                const formTitle = document.querySelector('#addServiceForm h2');
+                if (formTitle) {
+                    formTitle.textContent = '✏️ Edit Service';
+                }
+                
+                // Change form submit handler
+                document.getElementById('serviceForm').onsubmit = async (event) => {
+                    event.preventDefault();
+                    await updateService(serviceId);
+                };
+                
+                console.log('Editing service:', service);
+            } catch (error) {
+                console.error('Error loading service for edit:', error);
+                showMessage('Failed to load service details. Please try again.', 'error');
+            }
+        }
+
+        /**
+         * Update Service - Save edited service data
+         */
+        async function updateService(serviceId) {
+            // Get form values
+            const serviceName = document.getElementById('serviceName').value;
+            const category = document.getElementById('category').value;
+            const price = parseFloat(document.getElementById('price').value);
+            const duration = parseInt(document.getElementById('duration').value);
+            const description = document.getElementById('description').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/services/${serviceId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ serviceName, category, price, duration, description })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to update service');
+                }
+
+                showMessage('Service updated successfully!', 'success');
+                
+                // Reset form and restore to add mode
+                resetServiceForm();
+                
+                // Reload services list
+                loadServices();
+                
+                console.log('Service updated:', serviceId);
+            } catch (error) {
+                console.error('Error updating service:', error);
+                showMessage('Failed to update service. Please try again.', 'error');
+            }
+        }
+
+        /**
+         * Reset service form to add mode
+         */
+        function resetServiceForm() {
+            const form = document.getElementById('serviceForm');
+            form.reset();
+            
+            // Remove edit ID
+            delete form.dataset.editId;
+            
+            // Restore form submit handler to addService
+            form.onsubmit = addService;
+            
+            // Restore submit button text
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.textContent = '✨ Add Service';
+            }
+            
+            // Restore form title
+            const formTitle = document.querySelector('#addServiceForm h2');
+            if (formTitle) {
+                formTitle.textContent = '➕ Add New Service';
+            }
+            
+            // Hide the form
+            const formSection = document.getElementById('addServiceForm');
+            if (formSection.classList.contains('active')) {
+                toggleAddForm();
+            }
+        }
+
+        /**
+         * Toggle Service Status (Enable/Disable)
+         */
+        async function toggleServiceStatus(serviceId) {
+            if (confirm('Are you sure you want to change this service status?')) {
+                try {
+                    const response = await fetch(`${API_URL}/services/${serviceId}/toggle-status`, {
+                        method: 'PATCH'
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        showMessage(data.message || 'Service status updated successfully!', 'success');
+                        loadServices(); // Reload the services list
+                    } else {
+                        const error = await response.json();
+                        showMessage('Failed to update status: ' + (error.message || 'Unknown error'), 'error');
+                    }
+                } catch (error) {
+                    console.error('Error toggling service status:', error);
+                    showMessage('Error updating service status. Please try again.', 'error');
+                }
+            }
+        }
+
+        /**
+         * Show Success/Error Message
+         */
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = `message ${type} active`;
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                messageEl.classList.remove('active');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

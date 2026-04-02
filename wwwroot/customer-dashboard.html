@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - Lush Salon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =============================================
+           CUSTOMER DASHBOARD - STANDALONE STYLES
+           No external CSS to prevent style conflicts
+           ============================================= */
+        
+        :root {
+            --rose-gold: #B76E79;
+            --rose-gold-light: #D4949D;
+            --cream: #FDF8F5;
+            --charcoal: #2D2D2D;
+            --charcoal-light: #4A4A4A;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Main Layout */
+        .dashboard-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            padding-top: 100px;
+        }
+
+        /* Welcome Header */
+        .welcome-header {
+            margin-bottom: 2rem;
+        }
+
+        .welcome-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-header p {
+            color: var(--charcoal-light);
+            font-size: 1rem;
+        }
+
+        /* Summary Cards */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .stat-card .icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--rose-gold-light) 0%, rgba(212, 175, 55, 0.2) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--charcoal);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-card .label {
+            font-size: 0.9rem;
+            color: var(--charcoal-light);
+        }
+
+        /* Content Section */
+        .content-section {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--cream);
+        }
+
+        .section-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            color: var(--charcoal);
+            margin: 0;
+        }
+
+        /* Data Table */
+        .appointments-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .appointments-table thead {
+            background: var(--cream);
+        }
+
+        .appointments-table th {
+            text-align: left;
+            padding: 0.875rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--charcoal-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .appointments-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--cream);
+            font-size: 0.95rem;
+            color: var(--charcoal);
+        }
+
+        .appointments-table tbody tr:hover {
+            background: rgba(183, 110, 121, 0.03);
+        }
+
+        .appointments-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-pending {
+            background: rgba(251, 191, 36, 0.12);
+            color: #B45309;
+        }
+
+        .badge-confirmed {
+            background: rgba(34, 197, 94, 0.12);
+            color: #15803D;
+        }
+
+        .badge-cancelled {
+            background: rgba(239, 68, 68, 0.12);
+            color: #B91C1C;
+        }
+
+        .btn-danger {
+            background: #EF4444;
+            color: white;
+            border: none;
+        }
+
+        .btn-danger:hover {
+            background: #DC2626;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .profile-label {
+            font-size: 0.85rem;
+            color: var(--charcoal-light);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 0.35rem;
+        }
+
+        .profile-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        /* Action Buttons */
+        .actions-row {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--rose-gold);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #a25d67;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--charcoal);
+            border: 1px solid var(--charcoal-light);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--rose-gold);
+            color: var(--rose-gold);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-wrapper {
+                padding: 1rem;
+                padding-top: 80px;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+
+            .appointments-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .actions-row {
+                flex-direction: column;
+            }
+
+            .btn {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- FULL CUSTOMER NAVBAR (Identical across customer pages) -->
+    <nav class="main-navbar" id="main-navbar">
+        <div class="navbar-logo">
+            <a href="index.html">
+                <span class="logo-icon">✂️</span>
+                <span class="logo-text">LUSH SALON</span>
+            </a>
+        </div>
+        <ul class="navbar-menu" id="nav-menu">
+            <li><a href="customer-dashboard.html" class="active">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="appointment.html">Book Appointment</a></li>
+            <li><a href="virtual-tryon.html">Virtual Try-On</a></li>
+            <li><a href="customer-dashboard.html#my-bookings">My Bookings</a></li>
+            <li><a href="customer-dashboard.html#profile">Profile</a></li>
+        </ul>
+        <div class="navbar-auth" id="nav-auth">
+            <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </nav>
+    <style>
+        :root { --nav-bg:#FFFFFF; --nav-text:#2D2D2D; --nav-accent:#B76E79; --nav-hover:#FDF8F5; --nav-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .main-navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:var(--nav-bg);box-shadow:var(--nav-shadow);position:sticky;top:0;z-index:1000;width:100%;box-sizing:border-box;margin:0 auto;max-width:1400px;min-height:70px;flex-wrap:nowrap}
+        .navbar-logo{flex-shrink:0}
+        .navbar-logo a{display:flex;align-items:center;text-decoration:none;gap:.5rem;white-space:nowrap}
+        .logo-icon{font-size:1.8rem;color:var(--nav-accent);flex-shrink:0}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--nav-text);letter-spacing:1px;flex-shrink:0}
+        .navbar-menu{display:flex;list-style:none;margin:0;padding:0;gap:.5rem;flex:1;justify-content:center;flex-wrap:nowrap}
+        .navbar-menu li{white-space:nowrap}
+        .navbar-menu li a{display:block;padding:.75rem 1.25rem;text-decoration:none;color:var(--nav-text);font-family:'Inter',sans-serif;font-size:.95rem;font-weight:500;border-radius:8px;transition:all .3s ease}
+        .navbar-menu li a:hover{background:var(--nav-hover);color:var(--nav-accent)}
+        .navbar-auth{display:flex;gap:.75rem;flex-shrink:0}
+        .nav-btn{padding:.6rem 1.5rem;border-radius:25px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s ease;text-decoration:none;border:none;white-space:nowrap}
+        .nav-btn-logout{background:var(--nav-accent);color:#fff;border:2px solid var(--nav-accent)}
+        .nav-btn-logout:hover{background:#a25d67;border-color:#a25d67}
+        .navbar-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:5px;flex-shrink:0}
+        .toggle-bar{width:25px;height:3px;background:var(--nav-text);border-radius:2px;transition:all .3s ease}
+        @media (max-width:768px){.navbar-toggle{display:flex}.navbar-menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:1rem;box-shadow:var(--nav-shadow);flex:none}.navbar-menu.active{display:flex}.navbar-auth{display:none}.navbar-auth.active{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;margin-top:-1rem;padding:1rem;background:var(--nav-bg)}}
+    </style>
+    <script>
+        // Reset navbar menu on page load
+        window.addEventListener('load', function() {
+            document.getElementById('nav-menu')?.classList.remove('active');
+            document.getElementById('nav-auth')?.classList.remove('active');
+        });
+        document.getElementById('navbar-toggle')?.addEventListener('click',function(){
+            document.getElementById('nav-menu').classList.toggle('active');
+            document.getElementById('nav-auth').classList.toggle('active');
+        });
+    </script>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-wrapper">
+        
+        <!-- Welcome Header -->
+        <header class="welcome-header">
+            <h1>Welcome, <span id="customerName">Customer</span> 👋</h1>
+            <p>Here's an overview of your salon activity</p>
+        </header>
+
+        <!-- Summary Cards -->
+        <section class="stats-row">
+            <div class="stat-card">
+                <div class="icon">📅</div>
+                <div class="value" id="upcomingCount">0</div>
+                <div class="label">Upcoming Appointments</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">🟡</div>
+                <div class="value" id="pendingCount">0</div>
+                <div class="label">Pending</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">🟢</div>
+                <div class="value" id="confirmedCount">0</div>
+                <div class="label">Confirmed</div>
+            </div>
+        </section>
+
+        <!-- My Upcoming Appointments -->
+        <section class="content-section" id="my-bookings">
+            <div class="section-title">
+                <h2>📋 My Upcoming Appointments</h2>
+            </div>
+            
+            <table class="appointments-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Service</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="appointmentsTableBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--charcoal-light);">Loading appointments...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Action Buttons -->
+            <div class="actions-row">
+                <a href="appointment.html" class="btn btn-primary">
+                    ➕ Book New Appointment
+                </a>
+                <a href="virtual-tryon.html" class="btn btn-secondary">
+                    ✨ Virtual Try-On
+                </a>
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section class="content-section" id="profile">
+            <div class="section-title">
+                <h2>👤 Profile</h2>
+            </div>
+            <div class="profile-grid">
+                <div>
+                    <div class="profile-label">Name</div>
+                    <div class="profile-value" id="profileName">Customer</div>
+                </div>
+                <div>
+                    <div class="profile-label">Email</div>
+                    <div class="profile-value" id="profileEmail">N/A</div>
+                </div>
+                <div>
+                    <div class="profile-label">Role</div>
+                    <div class="profile-value" id="profileRole">Customer</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feedback Section -->
+        <section class="content-section" id="feedback">
+            <div class="section-title">
+                <h2>⭐ Give Feedback</h2>
+            </div>
+            <div class="feedback-form-wrapper" style="background: var(--white); padding: 2rem; border-radius: 12px; border: 1px solid rgba(183, 110, 121, 0.1);">
+                <form id="feedbackForm" onsubmit="submitFeedback(event)">
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--charcoal);">Service</label>
+                        <select id="feedbackService" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem;" required>
+                            <option value="">-- Select a service --</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--charcoal);">Rating</label>
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <div id="starRating" style="display: flex; gap: 0.5rem; font-size: 2rem;">
+                                <span class="star" data-rating="1" style="cursor: pointer; color: #ddd;">★</span>
+                                <span class="star" data-rating="2" style="cursor: pointer; color: #ddd;">★</span>
+                                <span class="star" data-rating="3" style="cursor: pointer; color: #ddd;">★</span>
+                                <span class="star" data-rating="4" style="cursor: pointer; color: #ddd;">★</span>
+                                <span class="star" data-rating="5" style="cursor: pointer; color: #ddd;">★</span>
+                            </div>
+                            <span id="ratingValue" style="font-weight: 600; color: var(--charcoal);">0 / 5</span>
+                            <input type="hidden" id="feedbackRating" value="0" required>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--charcoal);">Comments (Optional)</label>
+                        <textarea id="feedbackComments" placeholder="Share your experience..." style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; font-family: 'Inter', sans-serif; resize: vertical; min-height: 120px;"></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">✓ Submit Feedback</button>
+                        <button type="reset" class="btn btn-secondary" style="flex: 1;">Clear</button>
+                    </div>
+
+                    <div id="feedbackMessage" style="margin-top: 1rem; padding: 0.75rem; border-radius: 8px; display: none;"></div>
+                </form>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Scripts -->
+    <!-- Static full navbar in use; dynamic navbar disabled -->
+    <script src="js/auth.js?v=20260209"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            if (typeof checkAuth === 'function') {
+                setTimeout(() => {
+                    checkAuth('customer');
+                }, 100);
+            }
+
+            const userName = localStorage.getItem('userName') || 'Customer';
+            const userRole = localStorage.getItem('userRole') || 'customer';
+            const userEmail = localStorage.getItem('userEmail') || 'N/A';
+
+            const customerNameEl = document.getElementById('customerName');
+            if (customerNameEl) {
+                customerNameEl.textContent = userName;
+            }
+
+            document.getElementById('profileName').textContent = userName;
+            document.getElementById('profileEmail').textContent = userEmail;
+            document.getElementById('profileRole').textContent = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+
+            loadCustomerAppointments();
+        });
+
+        async function loadCustomerAppointments() {
+            const customerId = localStorage.getItem('userId');
+            const tableBody = document.getElementById('appointmentsTableBody');
+
+            if (!customerId) {
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--charcoal-light);">No customer ID found.</td></tr>';
+                return;
+            }
+
+            try {
+                console.log('[CUSTOMER] Loading appointments for customerId:', customerId);
+                const response = await fetch(`${API_URL}/appointments/customer?customerId=${customerId}`);
+                const appointments = await response.json();
+                
+                console.log('[CUSTOMER] API Response:', appointments);
+                console.log('[CUSTOMER] Response length:', Array.isArray(appointments) ? appointments.length : 'N/A');
+
+                if (!Array.isArray(appointments) || appointments.length === 0) {
+                    console.log('[CUSTOMER] No appointments found');
+                    tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--charcoal-light);">No upcoming appointments. <a href="appointment.html">Book now!</a></td></tr>';
+                    updateCustomerStats([]);
+                    return;
+                }
+
+                const upcoming = appointments.filter(a => {
+                    // Show all Pending and Confirmed appointments, regardless of date
+                    return (a.status === 'Pending' || a.status === 'Confirmed');
+                });
+                
+                console.log('[CUSTOMER] Filtered upcoming appointments:', upcoming.length);
+
+                updateCustomerStats(appointments);
+
+                tableBody.innerHTML = upcoming.map(apt => {
+                    const date = new Date(apt.bookingDate);
+                    const dateText = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' });
+                    const timeText = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                    const statusDisplay = formatStatus(apt.status);
+                    const statusClass = `badge-${apt.status.toLowerCase()}`;
+
+                    return `
+                        <tr>
+                            <td>${dateText}</td>
+                            <td>${apt.service}</td>
+                            <td>${timeText}</td>
+                            <td><span class="badge ${statusClass}">${statusDisplay}</span></td>
+                            <td>
+                                ${apt.status === 'Pending' ? `
+                                    <button class="btn btn-danger" onclick="cancelAppointment(${apt.bookingId})">Cancel</button>
+                                ` : `<span style="color: var(--charcoal-light);">—</span>`}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading appointments:', error);
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--charcoal-light);">Failed to load appointments.</td></tr>';
+            }
+        }
+
+        function updateCustomerStats(appointments) {
+            const upcomingCount = appointments.filter(a => {
+                // Count all Pending and Confirmed appointments
+                return (a.status === 'Pending' || a.status === 'Confirmed');
+            }).length;
+            const pendingCount = appointments.filter(a => a.status === 'Pending').length;
+            const confirmedCount = appointments.filter(a => a.status === 'Confirmed').length;
+
+            document.getElementById('upcomingCount').textContent = upcomingCount;
+            document.getElementById('pendingCount').textContent = pendingCount;
+            document.getElementById('confirmedCount').textContent = confirmedCount;
+        }
+
+        function formatStatus(status) {
+            switch (status) {
+                case 'Pending':
+                    return '🟡 Pending';
+                case 'Confirmed':
+                    return '🟢 Confirmed';
+                case 'Cancelled':
+                    return '🔴 Cancelled';
+                default:
+                    return status;
+            }
+        }
+
+        async function cancelAppointment(bookingId) {
+            if (!confirm('Cancel this appointment?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/appointments/${bookingId}/cancel`, {
+                    method: 'PUT'
+                });
+
+                if (response.ok) {
+                    loadCustomerAppointments();
+                } else {
+                    alert('Failed to cancel appointment');
+                }
+            } catch (error) {
+                console.error('Error cancelling appointment:', error);
+                alert('Error cancelling appointment');
+            }
+        }
+
+        // Load services for feedback dropdown
+        async function loadServicesForFeedback() {
+            try {
+                const response = await fetch(`${API_URL}/services`);
+                const services = await response.json();
+                
+                const serviceSelect = document.getElementById('feedbackService');
+                serviceSelect.innerHTML = '<option value="">-- Select a service --</option>';
+                
+                services.forEach(service => {
+                    const option = document.createElement('option');
+                    option.value = service.serviceId;
+                    option.textContent = service.serviceName;
+                    serviceSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading services:', error);
+            }
+        }
+
+        // Star rating functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const stars = document.querySelectorAll('.star');
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = this.dataset.rating;
+                    document.getElementById('feedbackRating').value = rating;
+                    document.getElementById('ratingValue').textContent = rating + ' / 5';
+                    
+                    // Update star color
+                    stars.forEach(s => {
+                        if (s.dataset.rating <= rating) {
+                            s.style.color = '#B76E79';
+                        } else {
+                            s.style.color = '#ddd';
+                        }
+                    });
+                });
+                
+                // Hover effect
+                star.addEventListener('mouseover', function() {
+                    const rating = this.dataset.rating;
+                    stars.forEach(s => {
+                        if (s.dataset.rating <= rating) {
+                            s.style.color = '#D4949D';
+                        } else {
+                            s.style.color = '#ddd';
+                        }
+                    });
+                });
+            });
+            
+            document.getElementById('starRating').addEventListener('mouseout', function() {
+                const currentRating = document.getElementById('feedbackRating').value;
+                stars.forEach(s => {
+                    if (s.dataset.rating <= currentRating) {
+                        s.style.color = '#B76E79';
+                    } else {
+                        s.style.color = '#ddd';
+                    }
+                });
+            });
+
+            loadServicesForFeedback();
+        });
+
+        // Submit feedback
+        async function submitFeedback(event) {
+            event.preventDefault();
+
+            const customerId = localStorage.getItem('userId');
+            const serviceId = document.getElementById('feedbackService').value;
+            const rating = parseInt(document.getElementById('feedbackRating').value);
+            const comments = document.getElementById('feedbackComments').value;
+
+            if (rating === 0) {
+                showFeedbackMessage('Please select a rating', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/feedback`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        customerId: parseInt(customerId),
+                        serviceId: serviceId ? parseInt(serviceId) : null,
+                        rating: rating,
+                        comment: comments
+                    })
+                });
+
+                if (response.ok) {
+                    showFeedbackMessage('Thank you for your feedback!', 'success');
+                    document.getElementById('feedbackForm').reset();
+                    document.getElementById('feedbackRating').value = 0;
+                    document.getElementById('ratingValue').textContent = '0 / 5';
+                    document.querySelectorAll('.star').forEach(s => s.style.color = '#ddd');
+                } else {
+                    const error = await response.json();
+                    showFeedbackMessage('Failed to submit feedback: ' + (error.message || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error submitting feedback:', error);
+                showFeedbackMessage('Error submitting feedback', 'error');
+            }
+        }
+
+        function showFeedbackMessage(message, type) {
+            const messageEl = document.getElementById('feedbackMessage');
+            messageEl.textContent = message;
+            messageEl.className = `message ${type}`;
+            messageEl.style.display = 'block';
+            messageEl.style.backgroundColor = type === 'success' ? '#d4edda' : '#f8d7da';
+            messageEl.style.color = type === 'success' ? '#155724' : '#721c24';
+            messageEl.style.border = `1px solid ${type === 'success' ? '#c3e6cb' : '#f5c6cb'}`;
+
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 5000);
+        }
+
+    </script>
+</body>
+</html>

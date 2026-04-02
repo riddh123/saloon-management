@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Lush Salon</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <h2 class="auth-title">Welcome Back</h2>
+                <p class="auth-subtitle">Sign in to your Lush Salon account</p>
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" class="form-input" id="email" name="email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-input" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+                </div>
+                <div id="loginMessage" class="message" style="display: none;"></div>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="/register.html">Create one now</a></p>
+                <p style="margin-top: 0.5rem;"><a href="/index.html">← Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Handle login form submission
+        async function handleLoginSubmit(event) {
+            event.preventDefault();
+            console.log('Login form submitted');
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            // Validate form
+            if (!email || !password) {
+                showMessage('loginMessage', 'Please enter email and password', 'error');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showMessage('loginMessage', 'Please enter a valid email address.', 'error');
+                return;
+            }
+
+            try {
+                console.log('Sending login request...');
+                
+                // IMPORTANT: Use PascalCase to match C# DTO properties
+                const requestBody = {
+                    Email: email,
+                    Password: password
+                };
+                
+                console.log('Request body:', requestBody);
+                
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                if (response.ok) {
+                    console.log('Login successful');
+                    
+                    // Store user data in both localStorage and sessionStorage for reliability
+                    localStorage.setItem('userId', data.userId.toString());
+                    localStorage.setItem('userRole', data.role.toLowerCase());
+                    localStorage.setItem('userName', data.fullName);
+                    localStorage.setItem('isLoggedIn', 'true');
+                    
+                    // Also store in sessionStorage as backup
+                    sessionStorage.setItem('userId', data.userId.toString());
+                    sessionStorage.setItem('userRole', data.role.toLowerCase());
+                    sessionStorage.setItem('userName', data.fullName);
+                    sessionStorage.setItem('isLoggedIn', 'true');
+
+                        setAuthCookie(data.userId.toString(), data.role.toLowerCase(), data.fullName);
+
+                    // Show success message
+                    showMessage('loginMessage', 'Login successful! Redirecting...', 'success');
+
+                    // Log stored data for debugging
+                    console.log('Stored role:', localStorage.getItem('userRole'));
+                    console.log('API role:', data.role);
+
+                    // Redirect after a delay to ensure localStorage is persisted
+                    setTimeout(() => {
+                        if (data.role.toLowerCase() === 'admin') {
+                            console.log('Redirecting to admin dashboard');
+                            window.location.href = '/admin-dashboard.html';
+                        } else if (data.role.toLowerCase() === 'staff') {
+                            console.log('Redirecting to employee dashboard');
+                            window.location.href = '/employee-dashboard.html';
+                        } else {
+                            console.log('Redirecting to customer dashboard');
+                            window.location.href = '/customer-dashboard.html';
+                        }
+                    }, 1000);
+                } else {
+                    console.log('Login failed:', data);
+                    showMessage('loginMessage', data.message || 'Invalid email or password', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('loginMessage', 'An error occurred. Please try again.', 'error');
+            }
+        }
+
+        function setAuthCookie(userId, role, userName) {
+            const payload = {
+                userId: userId,
+                role: role,
+                userName: userName,
+                isLoggedIn: true
+            };
+            const value = encodeURIComponent(JSON.stringify(payload));
+            document.cookie = `lush_auth=${value}; Path=/; Max-Age=86400; SameSite=Lax`;
+        }
+
+        // Show message helper
+        function showMessage(elementId, message, type) {
+            const messageElement = document.getElementById(elementId);
+            if (messageElement) {
+                messageElement.textContent = message;
+                messageElement.className = `message ${type}`;
+                messageElement.style.display = 'block';
+            }
+        }
+
+        console.log('Login page loaded');
+    </script>
+</body>
+</html>

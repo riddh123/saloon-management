@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - Lush Salon</title>
+    
+    <!-- ============================================
+         EMPLOYEE DASHBOARD PAGE
+         ============================================
+         
+         PURPOSE:
+         Dashboard for salon employees to view and
+         manage their assigned appointments.
+         
+         FEATURES:
+         - View assigned appointments
+         - Update appointment status
+         - Today's schedule view
+         - Upcoming appointments
+         - Customer details
+         
+         BACKEND INTEGRATION POINTS:
+         - [TODO] GET /api/appointments/staff/{id} - Get staff appointments
+         - [TODO] PUT /api/appointments/{id}/status - Update status
+         ============================================ -->
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Employee Dashboard Specific Styles */
+        .employee-main {
+            padding-top: 80px;
+            min-height: 100vh;
+            background: var(--cream);
+        }
+
+        .employee-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Welcome Section */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--rose-gold) 0%, var(--soft-gold) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-info h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-info p {
+            opacity: 0.9;
+        }
+
+        .today-date {
+            text-align: right;
+        }
+
+        .today-date .date {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .today-date .day {
+            opacity: 0.9;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            border-bottom: 3px solid var(--rose-gold);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--rose-gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--charcoal-light);
+            font-size: 0.9rem;
+        }
+
+        /* Schedule Section */
+        .schedule-section {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+
+        .appointments-panel {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .panel-header h2 {
+            font-size: 1.25rem;
+            color: var(--charcoal);
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-tab {
+            padding: 0.5rem 1rem;
+            background: var(--cream);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--charcoal-light);
+            transition: all var(--transition-fast);
+        }
+
+        .filter-tab:hover,
+        .filter-tab.active {
+            background: var(--rose-gold);
+            color: white;
+        }
+
+        /* Appointment Cards */
+        .appointment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .apt-card {
+            background: var(--cream);
+            border-radius: var(--border-radius-md);
+            padding: 1.25rem;
+            border-left: 4px solid var(--rose-gold);
+            transition: all var(--transition-fast);
+        }
+
+        .apt-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .apt-card.in-progress {
+            border-left-color: #3498DB;
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        .apt-card.completed {
+            border-left-color: var(--success);
+            background: rgba(107, 157, 119, 0.05);
+        }
+
+        .apt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .apt-time {
+            font-weight: 600;
+            color: var(--charcoal);
+            font-size: 1.1rem;
+        }
+
+        .apt-status {
+            padding: 0.35rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-scheduled {
+            background: rgba(241, 196, 15, 0.15);
+            color: #F39C12;
+        }
+
+        .status-in-progress {
+            background: rgba(52, 152, 219, 0.15);
+            color: #3498DB;
+        }
+
+        .status-completed {
+            background: rgba(107, 157, 119, 0.15);
+            color: var(--success);
+        }
+
+        .apt-service {
+            font-weight: 500;
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+
+        .apt-customer {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--charcoal-light);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .customer-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--rose-gold) 0%, var(--soft-gold) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            color: white;
+        }
+
+        .apt-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .apt-actions .btn {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-start {
+            background: #3498DB;
+            color: white;
+            border: none;
+        }
+
+        .btn-start:hover {
+            background: #2980B9;
+        }
+
+        .btn-complete {
+            background: var(--success);
+            color: white;
+            border: none;
+        }
+
+        .btn-complete:hover {
+            background: #5A8F66;
+        }
+
+        /* Upcoming Panel */
+        .upcoming-panel {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            height: fit-content;
+        }
+
+        .upcoming-panel h3 {
+            font-size: 1.1rem;
+            color: var(--charcoal);
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .upcoming-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .upcoming-item {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: var(--cream);
+            border-radius: var(--border-radius-sm);
+        }
+
+        .upcoming-date {
+            background: var(--rose-gold);
+            color: white;
+            padding: 0.5rem;
+            border-radius: var(--border-radius-sm);
+            text-align: center;
+            min-width: 50px;
+        }
+
+        .upcoming-date .day {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .upcoming-date .month {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .upcoming-info h4 {
+            font-size: 0.95rem;
+            color: var(--charcoal);
+            margin-bottom: 0.25rem;
+        }
+
+        .upcoming-info p {
+            font-size: 0.8rem;
+            color: var(--charcoal-light);
+        }
+
+        /* Quick Stats */
+        .quick-stats {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .quick-stats h4 {
+            font-size: 0.95rem;
+            color: var(--charcoal);
+            margin-bottom: 1rem;
+        }
+
+        .quick-stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .quick-stat-item .label {
+            color: var(--charcoal-light);
+        }
+
+        .quick-stat-item .value {
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        /* No Appointments */
+        .no-appointments {
+            text-align: center;
+            padding: 3rem;
+            color: var(--charcoal-light);
+        }
+
+        .no-appointments .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 1000px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .schedule-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .welcome-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .today-date {
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .filter-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- FULL STAFF NAVBAR (Identical across staff pages) -->
+    <nav class="main-navbar" id="main-navbar">
+        <div class="navbar-logo">
+            <a href="index.html">
+                <span class="logo-icon">✂️</span>
+                <span class="logo-text">LUSH SALON</span>
+            </a>
+        </div>
+        <ul class="navbar-menu" id="nav-menu">
+            <li><a href="staff-dashboard.html">Dashboard</a></li>
+            <li><a href="staff-dashboard.html#appointments">Appointments</a></li>
+            <li><a href="staff-dashboard.html#availability">Availability</a></li>
+        </ul>
+        <div class="navbar-auth" id="nav-auth">
+            <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </nav>
+    <style>
+        :root { --nav-bg:#FFFFFF; --nav-text:#2D2D2D; --nav-accent:#B76E79; --nav-hover:#FDF8F5; --nav-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .main-navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:var(--nav-bg);box-shadow:var(--nav-shadow);position:sticky;top:0;z-index:1000;width:100%;box-sizing:border-box;margin:0 auto;max-width:1400px}
+        .navbar-logo a{display:flex;align-items:center;text-decoration:none;gap:.5rem}
+        .logo-icon{font-size:1.8rem;color:var(--nav-accent)}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--nav-text);letter-spacing:1px}
+        .navbar-menu{display:flex;list-style:none;margin:0;padding:0;gap:.5rem}
+        .navbar-menu li a{display:block;padding:.75rem 1.25rem;text-decoration:none;color:var(--nav-text);font-family:'Inter',sans-serif;font-size:.95rem;font-weight:500;border-radius:8px;transition:all .3s ease}
+        .navbar-menu li a:hover{background:var(--nav-hover);color:var(--nav-accent)}
+        .navbar-auth{display:flex;gap:.75rem}
+        .nav-btn{padding:.6rem 1.5rem;border-radius:25px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s ease;text-decoration:none;border:none}
+        .nav-btn-logout{background:var(--nav-accent);color:#fff;border:2px solid var(--nav-accent)}
+        .nav-btn-logout:hover{background:#a25d67;border-color:#a25d67}
+        .navbar-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:5px}
+        .toggle-bar{width:25px;height:3px;background:var(--nav-text);border-radius:2px;transition:all .3s ease}
+        @media (max-width:768px){.navbar-toggle{display:flex}.navbar-menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:1rem;box-shadow:var(--nav-shadow)}.navbar-menu.active{display:flex}.navbar-auth{display:none}.navbar-auth.active{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;margin-top:-1rem;padding:1rem;background:var(--nav-bg)}}
+    </style>
+    <script>
+        document.getElementById('navbar-toggle')?.addEventListener('click',function(){
+            document.getElementById('nav-menu').classList.toggle('active');
+            document.getElementById('nav-auth').classList.toggle('active');
+        });
+    </script>
+
+    <!-- Main Content -->
+    <main class="employee-main">
+        <div class="employee-container">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="welcome-info">
+                    <h1>👋 Welcome, <span id="staffName">Sarah</span>!</h1>
+                    <p>Here's your schedule for today</p>
+                </div>
+                <div class="today-date">
+                    <div class="date" id="todayDate">January 25</div>
+                    <div class="day" id="todayDay">Saturday</div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="todayCount">5</div>
+                    <div class="stat-label">Today's Appointments</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedCount">2</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingCount">3</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="weekCount">18</div>
+                    <div class="stat-label">This Week</div>
+                </div>
+            </div>
+
+            <!-- Schedule Section -->
+            <div class="schedule-section">
+                <!-- Appointments Panel -->
+                <div class="appointments-panel">
+                    <div class="panel-header">
+                        <h2>📅 Today's Appointments</h2>
+                        <div class="filter-tabs">
+                            <button class="filter-tab active" onclick="filterAppointments('all')">All</button>
+                            <button class="filter-tab" onclick="filterAppointments('scheduled')">Scheduled</button>
+                            <button class="filter-tab" onclick="filterAppointments('in-progress')">In Progress</button>
+                            <button class="filter-tab" onclick="filterAppointments('completed')">Completed</button>
+                        </div>
+                    </div>
+
+                    <div class="appointment-list" id="appointmentList">
+                        <!-- Appointments loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Upcoming Panel -->
+                <div class="upcoming-panel">
+                    <h3>📆 Upcoming Schedule</h3>
+                    
+                    <div class="upcoming-list" id="upcomingList">
+                        <!-- Upcoming appointments loaded dynamically -->
+                    </div>
+
+                    <div class="quick-stats">
+                        <h4>📊 This Week Summary</h4>
+                        <div class="quick-stat-item">
+                            <span class="label">Total Appointments</span>
+                            <span class="value">18</span>
+                        </div>
+                        <div class="quick-stat-item">
+                            <span class="label">Hours Worked</span>
+                            <span class="value">32h</span>
+                        </div>
+                        <div class="quick-stat-item">
+                            <span class="label">Top Service</span>
+                            <span class="value">Hair Coloring</span>
+                        </div>
+                        <div class="quick-stat-item">
+                            <span class="label">Customer Rating</span>
+                            <span class="value">⭐ 4.8</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Chatbot -->
+    <div id="chatbotButton" class="chatbot-button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+    </div>
+
+    <div id="chatbotModal" class="chatbot-modal">
+        <div class="chatbot-header">
+            <h3>Lush Salon Assistant</h3>
+            <button id="closeChatbot" class="close-chat">×</button>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input-container">
+            <input type="text" id="chatInput" placeholder="Ask me anything...">
+            <button id="sendMessage" class="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script src="js/chatbot.js"></script>
+    <script>
+        /* ============================================
+           EMPLOYEE DASHBOARD JAVASCRIPT
+           ============================================
+           
+           PURPOSE:
+           Display and manage employee's appointments
+           with status update functionality.
+           
+           TODO [BACKEND INTEGRATION]:
+           - GET /api/appointments/staff/{id} - Get appointments
+           - PUT /api/appointments/{id}/status - Update status
+           ============================================ */
+
+        // Dummy data
+        const TODAY_APPOINTMENTS = [
+            {
+                id: 1,
+                time: '09:00 AM',
+                service: 'Hair Coloring',
+                customer: 'Emily Davis',
+                status: 'completed',
+                duration: '2 hrs'
+            },
+            {
+                id: 2,
+                time: '11:30 AM',
+                service: 'Classic Haircut',
+                customer: 'Michael Chen',
+                status: 'completed',
+                duration: '45 min'
+            },
+            {
+                id: 3,
+                time: '01:00 PM',
+                service: 'Keratin Treatment',
+                customer: 'Sarah Johnson',
+                status: 'in-progress',
+                duration: '3 hrs'
+            },
+            {
+                id: 4,
+                time: '04:30 PM',
+                service: 'Hair Highlights',
+                customer: 'Jessica Williams',
+                status: 'scheduled',
+                duration: '2.5 hrs'
+            },
+            {
+                id: 5,
+                time: '07:00 PM',
+                service: 'Classic Haircut',
+                customer: 'Robert Brown',
+                status: 'scheduled',
+                duration: '45 min'
+            }
+        ];
+
+        const UPCOMING_APPOINTMENTS = [
+            { date: { day: 26, month: 'Jan' }, service: 'Bridal Makeup', time: '09:00 AM' },
+            { date: { day: 26, month: 'Jan' }, service: 'Hair Coloring', time: '02:00 PM' },
+            { date: { day: 27, month: 'Jan' }, service: 'Classic Facial', time: '10:30 AM' },
+            { date: { day: 28, month: 'Jan' }, service: 'Keratin Treatment', time: '11:00 AM' }
+        ];
+
+        let currentFilter = 'all';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setTodayDate();
+            loadAppointments();
+            loadUpcoming();
+            updateStats();
+            
+            // Logout
+            document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.clear();
+                window.location.href = 'login.html';
+            });
+        });
+
+        function setTodayDate() {
+            const today = new Date();
+            document.getElementById('todayDate').textContent = today.toLocaleDateString('en-US', { 
+                month: 'long', day: 'numeric' 
+            });
+            document.getElementById('todayDay').textContent = today.toLocaleDateString('en-US', { 
+                weekday: 'long' 
+            });
+        }
+
+        function loadAppointments() {
+            const container = document.getElementById('appointmentList');
+            
+            let filtered = TODAY_APPOINTMENTS;
+            if (currentFilter !== 'all') {
+                filtered = TODAY_APPOINTMENTS.filter(apt => apt.status === currentFilter);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="no-appointments">
+                        <div class="icon">📋</div>
+                        <p>No ${currentFilter} appointments</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(apt => `
+                <div class="apt-card ${apt.status}">
+                    <div class="apt-header">
+                        <span class="apt-time">🕐 ${apt.time}</span>
+                        <span class="apt-status status-${apt.status}">${formatStatus(apt.status)}</span>
+                    </div>
+                    <div class="apt-service">${apt.service}</div>
+                    <div class="apt-customer">
+                        <span class="customer-avatar">${apt.customer.charAt(0)}</span>
+                        <span>${apt.customer} • ${apt.duration}</span>
+                    </div>
+                    <div class="apt-actions">
+                        ${getActionButtons(apt)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadUpcoming() {
+            const container = document.getElementById('upcomingList');
+            
+            container.innerHTML = UPCOMING_APPOINTMENTS.map(apt => `
+                <div class="upcoming-item">
+                    <div class="upcoming-date">
+                        <div class="day">${apt.date.day}</div>
+                        <div class="month">${apt.date.month}</div>
+                    </div>
+                    <div class="upcoming-info">
+                        <h4>${apt.service}</h4>
+                        <p>🕐 ${apt.time}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            const completed = TODAY_APPOINTMENTS.filter(a => a.status === 'completed').length;
+            const pending = TODAY_APPOINTMENTS.filter(a => a.status !== 'completed').length;
+            
+            document.getElementById('todayCount').textContent = TODAY_APPOINTMENTS.length;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('pendingCount').textContent = pending;
+        }
+
+        function formatStatus(status) {
+            const labels = {
+                'scheduled': 'Scheduled',
+                'in-progress': 'In Progress',
+                'completed': 'Completed'
+            };
+            return labels[status] || status;
+        }
+
+        function getActionButtons(apt) {
+            if (apt.status === 'completed') {
+                return `<button class="btn btn-secondary" disabled>✓ Completed</button>`;
+            }
+            if (apt.status === 'in-progress') {
+                return `<button class="btn btn-complete" onclick="updateStatus(${apt.id}, 'completed')">✓ Mark Complete</button>`;
+            }
+            return `
+                <button class="btn btn-start" onclick="updateStatus(${apt.id}, 'in-progress')">▶ Start</button>
+                <button class="btn btn-secondary" onclick="viewDetails(${apt.id})">View</button>
+            `;
+        }
+
+        function filterAppointments(filter) {
+            currentFilter = filter;
+            
+            // Update tabs
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            loadAppointments();
+        }
+
+        function updateStatus(id, newStatus) {
+            /*
+             * TODO [BACKEND INTEGRATION]:
+             * PUT /api/appointments/{id}/status
+             * Body: { status: newStatus }
+             */
+            
+            const apt = TODAY_APPOINTMENTS.find(a => a.id === id);
+            if (apt) {
+                apt.status = newStatus;
+                loadAppointments();
+                updateStats();
+                
+                // Show confirmation
+                const statusText = formatStatus(newStatus);
+                alert(`Appointment status updated to: ${statusText}`);
+            }
+        }
+
+        function viewDetails(id) {
+            const apt = TODAY_APPOINTMENTS.find(a => a.id === id);
+            if (apt) {
+                alert(`Appointment Details:\n\n` +
+                      `Service: ${apt.service}\n` +
+                      `Customer: ${apt.customer}\n` +
+                      `Time: ${apt.time}\n` +
+                      `Duration: ${apt.duration}\n` +
+                      `Status: ${formatStatus(apt.status)}`);
+            }
+        }
+
+        // Expose functions
+        window.filterAppointments = filterAppointments;
+        window.updateStatus = updateStatus;
+        window.viewDetails = viewDetails;
+    </script>
+    <!-- Load navbar component dynamically -->
+    <!-- Removed dynamic navbar.js; using static navbar above -->
+    <script src="js/auth.js?v=20260209"></script>
+</body>
+</html>

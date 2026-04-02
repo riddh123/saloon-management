@@ -1,0 +1,760 @@
+/* ============================================
+   LUSH SALON - PAYMENT UI STYLES
+   ============================================
+   
+   PURPOSE:
+   Styling for the payment simulation interface
+   including forms, modals, and visual feedback.
+   
+   FEATURES:
+   - Secure-looking card form design
+   - Payment method tabs
+   - Success/failure modals
+   - Processing overlay animation
+   
+   LIMITATIONS:
+   - Styling only, no actual security
+   - Card icons are placeholders
+   
+   FUTURE SCOPE:
+   - Integrate actual payment gateway UI
+   - Add card type detection styling
+   - Animated card preview
+   ============================================ */
+
+/* === MAIN LAYOUT === */
+.payment-main {
+    padding-top: 80px;
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--cream) 0%, #FEFBF8 100%);
+}
+
+.payment-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* === SIMULATION BANNER === */
+.simulation-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    background: linear-gradient(135deg, #FFF3CD 0%, #FFEEBA 100%);
+    border: 1px solid #FFEEBA;
+    border-left: 4px solid #FFC107;
+    border-radius: var(--border-radius-md);
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.simulation-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.simulation-text strong {
+    color: #856404;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+}
+
+.simulation-text p {
+    color: #856404;
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+}
+
+/* === PAYMENT LAYOUT === */
+.payment-layout {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 2rem;
+}
+
+/* === BILLING SUMMARY === */
+.billing-summary {
+    background: var(--white);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(183, 110, 121, 0.1);
+    height: fit-content;
+}
+
+.billing-summary h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(183, 110, 121, 0.1);
+    color: var(--charcoal);
+}
+
+.order-details {
+    margin-bottom: 1.5rem;
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.order-header h3 {
+    font-size: 1rem;
+    color: var(--charcoal);
+}
+
+.order-date {
+    font-size: 0.85rem;
+    color: var(--charcoal-light);
+}
+
+/* Order Items */
+.order-items {
+    margin-bottom: 1.5rem;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0.75rem 0;
+    border-bottom: 1px dashed rgba(183, 110, 121, 0.15);
+}
+
+.order-item:last-child {
+    border-bottom: none;
+}
+
+.item-info h4 {
+    font-size: 0.95rem;
+    color: var(--charcoal);
+    margin-bottom: 0.25rem;
+}
+
+.item-info p {
+    font-size: 0.8rem;
+    color: var(--charcoal-light);
+}
+
+.item-price {
+    font-weight: 600;
+    color: var(--charcoal);
+    white-space: nowrap;
+}
+
+/* Order Totals */
+.order-totals {
+    background: var(--cream);
+    border-radius: var(--border-radius-md);
+    padding: 1rem;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+    color: var(--charcoal-light);
+}
+
+.total-row.discount span:last-child {
+    color: var(--success);
+}
+
+.total-row.grand-total {
+    padding-top: 0.75rem;
+    margin-top: 0.5rem;
+    border-top: 2px solid rgba(183, 110, 121, 0.2);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--charcoal);
+}
+
+/* Coupon Section */
+.coupon-section {
+    padding-top: 1rem;
+    border-top: 1px solid rgba(183, 110, 121, 0.1);
+}
+
+.coupon-section h4 {
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+    color: var(--charcoal);
+}
+
+.coupon-input {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.coupon-input input {
+    flex: 1;
+    padding: 0.65rem 1rem;
+    border: 2px solid rgba(183, 110, 121, 0.2);
+    border-radius: var(--border-radius-sm);
+    font-size: 0.9rem;
+    font-family: var(--font-body);
+}
+
+.coupon-input input:focus {
+    outline: none;
+    border-color: var(--rose-gold);
+}
+
+.coupon-message {
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+.coupon-message.success {
+    color: var(--success);
+}
+
+.coupon-message.error {
+    color: var(--error);
+}
+
+/* === PAYMENT FORM SECTION === */
+.payment-form-section {
+    background: var(--white);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(183, 110, 121, 0.1);
+}
+
+.payment-form-section h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(183, 110, 121, 0.1);
+    color: var(--charcoal);
+}
+
+/* Payment Tabs */
+.payment-tabs {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.payment-tab {
+    flex: 1;
+    padding: 1rem;
+    background: var(--cream);
+    border: 2px solid transparent;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--charcoal-light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.payment-tab:hover {
+    border-color: var(--rose-gold-light);
+}
+
+.payment-tab.active {
+    background: var(--white);
+    border-color: var(--rose-gold);
+    color: var(--rose-gold);
+    box-shadow: var(--shadow-sm);
+}
+
+.tab-icon {
+    font-size: 1.5rem;
+}
+
+/* Card Form */
+.card-form {
+    max-width: 450px;
+}
+
+.card-form .form-group {
+    margin-bottom: 1.25rem;
+}
+
+.card-form label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--charcoal);
+}
+
+.card-form input {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid rgba(183, 110, 121, 0.2);
+    border-radius: var(--border-radius-sm);
+    font-size: 1rem;
+    font-family: var(--font-body);
+    transition: all var(--transition-fast);
+}
+
+.card-form input:focus {
+    outline: none;
+    border-color: var(--rose-gold);
+    box-shadow: 0 0 0 3px rgba(183, 110, 121, 0.1);
+}
+
+.card-form input.error {
+    border-color: var(--error);
+}
+
+.field-error {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--error);
+    margin-top: 0.35rem;
+    min-height: 1rem;
+}
+
+/* Card Number Input */
+.card-input-wrapper {
+    position: relative;
+}
+
+.card-icons {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 0.5rem;
+}
+
+.card-icon {
+    padding: 0.2rem 0.4rem;
+    background: #f0f0f0;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #666;
+    opacity: 0.5;
+}
+
+.card-icon.detected {
+    opacity: 1;
+}
+
+.card-icon.visa {
+    background: #1A1F71;
+    color: white;
+}
+
+.card-icon.mastercard {
+    background: #EB001B;
+    color: white;
+}
+
+/* Form Row */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+/* CVV Wrapper */
+.cvv-wrapper {
+    position: relative;
+}
+
+.cvv-wrapper input {
+    padding-right: 2.5rem;
+    letter-spacing: 0.25em;
+}
+
+.cvv-info {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 1px solid rgba(183, 110, 121, 0.3);
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: help;
+    color: var(--charcoal-light);
+}
+
+/* Save Card Option */
+.save-card-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    color: var(--charcoal-light);
+}
+
+.save-card-option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--rose-gold);
+}
+
+/* Pay Button */
+.pay-btn {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.pay-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Secure Badge */
+.secure-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba(107, 157, 119, 0.1);
+    border-radius: var(--border-radius-sm);
+}
+
+.secure-badge span {
+    font-size: 1.25rem;
+}
+
+.secure-badge p {
+    font-size: 0.8rem;
+    color: var(--success);
+    margin: 0;
+}
+
+/* === UPI PAYMENT === */
+.upi-options h4 {
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+    color: var(--charcoal);
+}
+
+.upi-apps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.upi-app {
+    padding: 1rem;
+    background: var(--cream);
+    border: 2px solid transparent;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.upi-app:hover {
+    border-color: var(--rose-gold-light);
+}
+
+.upi-app.selected {
+    border-color: var(--rose-gold);
+    background: var(--white);
+}
+
+.upi-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose-gold) 0%, var(--soft-gold) 100%);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.upi-divider {
+    text-align: center;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.upi-divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(183, 110, 121, 0.2);
+}
+
+.upi-divider span {
+    background: var(--white);
+    padding: 0 1rem;
+    position: relative;
+    color: var(--charcoal-light);
+    font-size: 0.85rem;
+}
+
+/* === NET BANKING === */
+.bank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.bank-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--cream);
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.bank-option:hover {
+    background: rgba(183, 110, 121, 0.1);
+}
+
+.bank-option input {
+    accent-color: var(--rose-gold);
+}
+
+.bank-option span {
+    font-size: 0.95rem;
+    color: var(--charcoal);
+}
+
+/* === PAYMENT MODALS === */
+.payment-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 1rem;
+}
+
+.payment-modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--white);
+    border-radius: var(--border-radius-xl);
+    padding: 2.5rem;
+    max-width: 450px;
+    width: 100%;
+    text-align: center;
+    animation: modalSlide 0.3s ease;
+}
+
+@keyframes modalSlide {
+    from {
+        transform: translateY(-30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    margin: 0 auto 1.5rem;
+}
+
+.modal-content.success .modal-icon {
+    background: rgba(107, 157, 119, 0.15);
+    color: var(--success);
+}
+
+.modal-content.failure .modal-icon {
+    background: rgba(216, 74, 74, 0.15);
+    color: var(--error);
+}
+
+.modal-content h2 {
+    margin-bottom: 0.75rem;
+    color: var(--charcoal);
+}
+
+.modal-content > p {
+    color: var(--charcoal-light);
+    margin-bottom: 1.5rem;
+}
+
+.transaction-id {
+    font-size: 0.9rem;
+    color: var(--charcoal-light);
+    margin-bottom: 1rem !important;
+}
+
+.transaction-id strong {
+    color: var(--charcoal);
+    font-family: monospace;
+}
+
+.modal-details {
+    background: var(--cream);
+    border-radius: var(--border-radius-md);
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+.detail-row span:first-child {
+    color: var(--charcoal-light);
+}
+
+.detail-row span:last-child {
+    color: var(--charcoal);
+    font-weight: 500;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.modal-actions .btn {
+    flex: 1;
+}
+
+.simulation-note {
+    font-size: 0.8rem;
+    color: #856404;
+    background: #FFF3CD;
+    padding: 0.5rem;
+    border-radius: var(--border-radius-sm);
+    margin-top: 1.5rem;
+}
+
+/* === PROCESSING OVERLAY === */
+.processing-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+}
+
+.processing-overlay.active {
+    display: flex;
+}
+
+.processing-content {
+    text-align: center;
+}
+
+.processing-spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid rgba(183, 110, 121, 0.2);
+    border-top-color: var(--rose-gold);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1.5rem;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.processing-content h3 {
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+}
+
+.processing-content p {
+    color: var(--charcoal-light);
+    font-size: 0.9rem;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 900px) {
+    .payment-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .billing-summary {
+        order: -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .payment-container {
+        padding: 1rem;
+    }
+
+    .payment-tabs {
+        flex-direction: column;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .upi-apps {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-content {
+        padding: 1.5rem;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+    }
+}

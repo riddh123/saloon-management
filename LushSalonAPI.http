@@ -1,0 +1,102 @@
+@baseUrl = http://localhost:5000/api/salon
+
+### ===== CUSTOMER ENDPOINTS =====
+
+### 1. Get All Customers
+GET {{baseUrl}}/customers
+Content-Type: application/json
+
+###
+
+### 2. Get Customer by ID (ID = 1)
+GET {{baseUrl}}/customers/1
+Content-Type: application/json
+
+###
+
+### 3. Add New Customer
+POST {{baseUrl}}/addCustomer
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "phone": "+1-555-123-4567",
+  "email": "john.doe@example.com"
+}
+
+###
+
+### 4. Add Another Customer
+POST {{baseUrl}}/addCustomer
+Content-Type: application/json
+
+{
+  "name": "Jane Smith",
+  "phone": "+1-555-987-6543",
+  "email": "jane.smith@example.com"
+}
+
+###
+
+### 5. Delete Customer (ID = 1)
+DELETE {{baseUrl}}/deleteCustomer/1
+Content-Type: application/json
+
+###
+
+### ===== BOOKING ENDPOINTS =====
+
+### 6. Get All Bookings
+GET {{baseUrl}}/bookings
+Content-Type: application/json
+
+###
+
+### 7. Add New Booking
+POST {{baseUrl}}/addBooking
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "service": "Hair Cut",
+  "bookingDate": "2024-02-15T10:30:00Z",
+  "status": "Pending",
+  "notes": "Client prefers fade haircut"
+}
+
+###
+
+### 8. Add Facial Booking
+POST {{baseUrl}}/addBooking
+Content-Type: application/json
+
+{
+  "customerId": 2,
+  "service": "Facial",
+  "bookingDate": "2024-02-16T14:00:00Z",
+  "status": "Confirmed",
+  "notes": "Hydrating facial treatment"
+}
+
+###
+
+### 9. Update Booking Status (ID = 1)
+PUT {{baseUrl}}/updateBooking/1
+Content-Type: application/json
+
+{
+  "status": "Confirmed"
+}
+
+###
+
+### 10. Update Booking with Notes (ID = 2)
+PUT {{baseUrl}}/updateBooking/2
+Content-Type: application/json
+
+{
+  "status": "Completed",
+  "notes": "Customer was satisfied with the service"
+}
+
+###

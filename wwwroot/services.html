@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Services - Lush Salon</title>
+    
+    <!-- ============================================
+         SERVICES PAGE
+         ============================================
+         
+         PURPOSE:
+         Display all salon services with pricing,
+         descriptions, and booking options.
+         
+         FEATURES:
+         - Service categories
+         - Pricing display
+         - Service filtering
+         - Book appointment links
+         - Virtual try-on links for hair services
+         - Chatbot integration
+         
+         BACKEND INTEGRATION POINTS:
+         - [TODO] GET /api/services - Fetch all services
+         - [TODO] GET /api/services/category/{id} - Filter by category
+         ============================================ -->
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Services Page Specific Styles */
+        .services-main {
+            padding-top: 100px;
+            min-height: 100vh;
+            background: var(--cream);
+        }
+
+        .services-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: var(--charcoal-light);
+            font-size: 1.1rem;
+        }
+
+        /* Category Filter */
+        .category-filter {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--rose-gold);
+            background: transparent;
+            color: var(--rose-gold);
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            transition: all var(--transition-fast);
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--rose-gold);
+            color: var(--white);
+        }
+
+        /* Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .service-card {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-normal);
+            border: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .service-image {
+            height: 200px;
+            background: linear-gradient(135deg, var(--rose-gold-light) 0%, var(--soft-gold) 100%);
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .service-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.0) 0%, rgba(0,0,0,0.35) 100%);
+        }
+
+        .service-icon {
+            font-size: 3.5rem;
+            z-index: 1;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.2));
+        }
+
+        .service-content {
+            padding: 1.5rem;
+        }
+
+        .service-category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--rose-gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .service-name {
+            font-size: 1.25rem;
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+
+        .service-description {
+            color: var(--charcoal-light);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .service-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .service-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--rose-gold);
+        }
+
+        .service-duration {
+            font-size: 0.85rem;
+            color: var(--charcoal-light);
+        }
+
+        .service-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .service-actions .btn {
+            flex: 1;
+            padding: 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-tryon {
+            background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-tryon:hover {
+            background: linear-gradient(135deg, #8E44AD 0%, #7D3C98 100%);
+        }
+
+        /* Special Offers Banner */
+        .offers-banner {
+            background: linear-gradient(135deg, var(--rose-gold) 0%, var(--soft-gold) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .offers-banner h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .offers-banner p {
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-filter {
+                gap: 0.5rem;
+            }
+
+            .filter-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- FULL CUSTOMER NAVBAR (Identical across customer pages) -->
+    <nav class="main-navbar" id="main-navbar">
+        <div class="navbar-logo">
+            <a href="index.html">
+                <span class="logo-icon">✂️</span>
+                <span class="logo-text">LUSH SALON</span>
+            </a>
+        </div>
+        <ul class="navbar-menu" id="nav-menu">
+            <li><a href="customer-dashboard.html">Home</a></li>
+            <li><a href="services.html" class="active">Services</a></li>
+            <li><a href="appointment.html">Book Appointment</a></li>
+            <li><a href="customer-dashboard.html#my-bookings">My Bookings</a></li>
+            <li><a href="customer-dashboard.html#profile">Profile</a></li>
+        </ul>
+        <div class="navbar-auth" id="nav-auth">
+            <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </nav>
+    <style>
+        :root { --nav-bg:#FFFFFF; --nav-text:#2D2D2D; --nav-accent:#B76E79; --nav-hover:#FDF8F5; --nav-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .main-navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:var(--nav-bg);box-shadow:var(--nav-shadow);position:sticky;top:0;z-index:1000;width:100%;box-sizing:border-box;margin:0 auto;max-width:1400px;min-height:70px;flex-wrap:nowrap}
+        .navbar-logo{flex-shrink:0}
+        .navbar-logo a{display:flex;align-items:center;text-decoration:none;gap:.5rem;white-space:nowrap}
+        .logo-icon{font-size:1.8rem;color:var(--nav-accent);flex-shrink:0}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--nav-text);letter-spacing:1px;flex-shrink:0}
+        .navbar-menu{display:flex;list-style:none;margin:0;padding:0;gap:.5rem;flex:1;justify-content:center;flex-wrap:nowrap}
+        .navbar-menu li{white-space:nowrap}
+        .navbar-menu li a{display:block;padding:.75rem 1.25rem;text-decoration:none;color:var(--nav-text);font-family:'Inter',sans-serif;font-size:.95rem;font-weight:500;border-radius:8px;transition:all .3s ease}
+        .navbar-menu li a:hover{background:var(--nav-hover);color:var(--nav-accent)}
+        .navbar-auth{display:flex;gap:.75rem;flex-shrink:0}
+        .nav-btn{padding:.6rem 1.5rem;border-radius:25px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s ease;text-decoration:none;border:none;white-space:nowrap}
+        .nav-btn-logout{background:var(--nav-accent);color:#fff;border:2px solid var(--nav-accent)}
+        .nav-btn-logout:hover{background:#a25d67;border-color:#a25d67}
+        .navbar-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:5px;flex-shrink:0}
+        .toggle-bar{width:25px;height:3px;background:var(--nav-text);border-radius:2px;transition:all .3s ease}
+        @media (max-width:768px){.navbar-toggle{display:flex}.navbar-menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:1rem;box-shadow:var(--nav-shadow);flex:none}.navbar-menu.active{display:flex}.navbar-auth{display:none}.navbar-auth.active{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;margin-top:-1rem;padding:1rem;background:var(--nav-bg)}}
+    </style>
+    <script>
+        // Reset navbar menu on page load
+        window.addEventListener('load', function() {
+            document.getElementById('nav-menu')?.classList.remove('active');
+            document.getElementById('nav-auth')?.classList.remove('active');
+        });
+        document.getElementById('navbar-toggle')?.addEventListener('click',function(){
+            document.getElementById('nav-menu').classList.toggle('active');
+            document.getElementById('nav-auth').classList.toggle('active');
+        });
+    </script>
+
+    <!-- Main Content -->
+    <main class="services-main">
+        <div class="services-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>✨ Our Services</h1>
+                <p>Discover our range of premium beauty and wellness treatments</p>
+            </div>
+
+            <!-- Special Offers Banner -->
+            <div class="offers-banner">
+                <h3>🎉 Special January Offer!</h3>
+                <p>Get 20% off on all bridal packages. Use code: BRIDE2026</p>
+                <a href="appointment.html" class="btn btn-secondary">Book Now</a>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="category-filter">
+                <button class="filter-btn active" onclick="filterServices('all')">All Services</button>
+                <button class="filter-btn" onclick="filterServices('hair')">💇 Hair</button>
+                <button class="filter-btn" onclick="filterServices('skin')">🧴 Skin Care</button>
+                <button class="filter-btn" onclick="filterServices('nails')">💅 Nails</button>
+                <button class="filter-btn" onclick="filterServices('spa')">💆 Spa</button>
+                <button class="filter-btn" onclick="filterServices('bridal')">👰 Bridal</button>
+            </div>
+
+            <!-- Services Grid -->
+            <div class="services-grid" id="servicesGrid">
+                <!-- Services loaded dynamically -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Chatbot -->
+    <div id="chatbotButton" class="chatbot-button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+    </div>
+
+    <div id="chatbotModal" class="chatbot-modal">
+        <div class="chatbot-header">
+            <h3>Lush Salon Assistant</h3>
+            <button id="closeChatbot" class="close-chat">×</button>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input-container">
+            <input type="text" id="chatInput" placeholder="Ask about our services...">
+            <button id="sendMessage" class="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script src="js/chatbot.js"></script>
+    <script>
+        /* ============================================
+           SERVICES PAGE JAVASCRIPT
+           ============================================
+           
+           PURPOSE:
+           Load and display salon services with
+           filtering and booking functionality.
+           
+           TODO [BACKEND INTEGRATION]:
+           - Fetch services from /api/services
+           - Implement real-time availability check
+           ============================================ */
+
+        // Dummy services data
+        const CATEGORY_IMAGES = {
+            hair: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1200&h=800&fit=crop',
+            skin: 'https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=1200&h=800&fit=crop',
+            nails: 'https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=1200&h=800&fit=crop',
+            spa: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=1200&h=800&fit=crop',
+            bridal: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=1200&h=800&fit=crop'
+        };
+
+        const SERVICES_DATA = [
+            {
+                id: 1,
+                name: 'Classic Haircut',
+                category: 'hair',
+                description: 'Professional haircut with styling consultation and blow dry finish.',
+                price: 800,
+                duration: '45 min',
+                icon: '',
+                hasTryOn: true
+            },
+            {
+                id: 2,
+                name: 'Hair Coloring',
+                category: 'hair',
+                description: 'Full head color with premium ammonia-free dyes. Includes conditioning treatment.',
+                price: 3500,
+                duration: '2-3 hrs',
+                icon: '',
+                hasTryOn: true
+            },
+            {
+                id: 3,
+                name: 'Keratin Treatment',
+                category: 'hair',
+                description: 'Smoothing keratin treatment for frizz-free, shiny hair that lasts 3-4 months.',
+                price: 8000,
+                duration: '3-4 hrs',
+                icon: '',
+                hasTryOn: false
+            },
+            {
+                id: 4,
+                name: 'Classic Facial',
+                category: 'skin',
+                description: 'Deep cleansing facial with extraction, mask, and moisturizing finish.',
+                price: 1500,
+                duration: '60 min',
+                icon: '',
+                hasTryOn: false
+            },
+            {
+                id: 5,
+                name: 'Gold Facial',
+                category: 'skin',
+                description: 'Luxurious gold-infused facial for radiant, youthful skin.',
+                price: 3000,
+                duration: '90 min',
+                icon: '',
+                hasTryOn: false
+            },
+            {
+                id: 6,
+                name: 'Gel Manicure',
+                category: 'nails',
+                description: 'Long-lasting gel polish manicure with nail shaping and cuticle care.',
+                price: 1200,
+                duration: '45 min',
+                icon: '',
+                hasTryOn: false
+            },
+            {
+                id: 7,
+                name: 'Spa Pedicure',
+                category: 'nails',
+                description: 'Relaxing pedicure with foot soak, scrub, massage, and polish.',
+                price: 1500,
+                duration: '60 min',
+                icon: '',
+                hasTryOn: false
+            },
+            {
+                id: 8,
+                name: 'Swedish Massage',
+                category: 'spa',
+                description: 'Full body relaxation massage with aromatic oils to relieve stress.',
+                price: 2500,
+                duration: '60 min',
+                icon: '',
+                hasTryOn: false
+            },
+            {
+                id: 9,
+                name: 'Hot Stone Therapy',
+                category: 'spa',
+                description: 'Therapeutic massage using heated volcanic stones for deep muscle relief.',
+                price: 3500,
+                duration: '90 min',
+                icon: '',
+                hasTryOn: false
+            },
+            {
+                id: 10,
+                name: 'Bridal Makeup',
+                category: 'bridal',
+                description: 'Complete bridal makeover with trial session. Includes HD makeup and styling.',
+                price: 15000,
+                duration: '4-5 hrs',
+                icon: '',
+                hasTryOn: true
+            },
+            {
+                id: 11,
+                name: 'Bridal Package',
+                category: 'bridal',
+                description: 'Full bridal package: makeup, hair, mehendi, facial, manicure & pedicure.',
+                price: 35000,
+                duration: 'Multiple sessions',
+                icon: '',
+                hasTryOn: true
+            },
+            {
+                id: 12,
+                name: 'Hair Highlights',
+                category: 'hair',
+                description: 'Partial or full highlights with premium color. Includes toner and treatment.',
+                price: 5000,
+                duration: '2-3 hrs',
+                icon: '',
+                hasTryOn: true
+            }
+        ];
+
+        // Current filter
+        let currentFilter = 'all';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderServices(SERVICES_DATA);
+        });
+
+        /**
+         * Filter services by category
+         * @param {string} category - Category to filter
+         */
+        function filterServices(category) {
+            currentFilter = category;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filter and render
+            const filtered = category === 'all' 
+                ? SERVICES_DATA 
+                : SERVICES_DATA.filter(s => s.category === category);
+            
+            renderServices(filtered);
+        }
+
+        /**
+         * Render services grid
+         * @param {Array} services - Services to display
+         */
+        function renderServices(services) {
+            const grid = document.getElementById('servicesGrid');
+            
+            if (services.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                        <p style="color: var(--charcoal-light);">No services found in this category.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = services.map(service => {
+                const imageUrl = CATEGORY_IMAGES[service.category];
+                return `
+                <div class="service-card" data-category="${service.category}">
+                    <div class="service-image" style="background-image: url('${imageUrl}');">
+                        <span class="service-icon">${service.icon}</span>
+                    </div>
+                    <div class="service-content">
+                        <div class="service-category">${getCategoryLabel(service.category)}</div>
+                        <h3 class="service-name">${service.name}</h3>
+                        <p class="service-description">${service.description}</p>
+                        <div class="service-details">
+                            <span class="service-price">₹${service.price.toLocaleString('en-IN')}</span>
+                            <span class="service-duration">⏱️ ${service.duration}</span>
+                        </div>
+                        <div class="service-actions">
+                            <a href="appointment.html?service=${service.id}" class="btn btn-primary">Book Now</a>
+                            ${service.hasTryOn ? `<a href="virtual-tryon.html" class="btn btn-tryon">💇 Try Hairstyle</a>` : ''}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Get display label for category
+         * @param {string} category - Category key
+         * @returns {string} Display label
+         */
+        function getCategoryLabel(category) {
+            const labels = {
+                hair: '💇 Hair Services',
+                skin: '🧴 Skin Care',
+                nails: '💅 Nail Services',
+                spa: '💆 Spa & Wellness',
+                bridal: '👰 Bridal Services'
+            };
+            return labels[category] || category;
+        }
+
+        // Expose to window
+        window.filterServices = filterServices;
+    </script>
+    <!-- Static full navbar in use; dynamic navbar disabled -->
+    <script src="js/auth.js?v=20260209"></script>
+</body>
+</html>

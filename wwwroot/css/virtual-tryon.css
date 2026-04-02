@@ -1,0 +1,662 @@
+/* ============================================
+   LUSH SALON - VIRTUAL TRY-ON STYLES
+   ============================================
+   
+   PURPOSE:
+   Styling for the virtual hairstyle try-on feature
+   that allows customers to preview hairstyles.
+   
+   FEATURES:
+   - Responsive canvas layout
+   - Hairstyle gallery grid
+   - Webcam modal styling
+   - Interactive controls
+   
+   LIMITATIONS:
+   - Canvas-based (no WebGL/3D)
+   - Manual positioning required
+   
+   FUTURE SCOPE:
+   - AR overlay integration
+   - 3D model support
+   - Face landmark highlighting
+   ============================================ */
+
+/* === MAIN LAYOUT === */
+.tryon-main {
+    padding-top: 80px;
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--cream) 0%, #FEFBF8 100%);
+}
+
+.tryon-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* === HEADER SECTION === */
+.tryon-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.tryon-title {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--charcoal);
+}
+
+.tryon-title .accent {
+    background: linear-gradient(135deg, var(--rose-gold) 0%, var(--soft-gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.tryon-subtitle {
+    font-size: 1.1rem;
+    color: var(--charcoal-light);
+    max-width: 600px;
+    margin: 0 auto 1.5rem;
+}
+
+.beta-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(183, 110, 121, 0.1) 0%, rgba(201, 169, 98, 0.1) 100%);
+    border: 1px solid var(--rose-gold-light);
+    border-radius: var(--border-radius-lg);
+    padding: 0.75rem 1.5rem;
+}
+
+.beta-badge span {
+    font-weight: 600;
+    color: var(--rose-gold);
+    font-size: 0.85rem;
+}
+
+.beta-badge p {
+    font-size: 0.8rem;
+    color: var(--charcoal-light);
+    margin-top: 0.25rem;
+}
+
+/* === INSTRUCTIONS PANEL === */
+.instructions-panel {
+    background: var(--white);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(183, 110, 121, 0.1);
+}
+
+.instructions-panel h3 {
+    font-size: 1.1rem;
+    color: var(--charcoal);
+    margin-bottom: 1rem;
+}
+
+.instructions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.instruction-step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.step-number {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--rose-gold) 0%, var(--soft-gold) 100%);
+    color: var(--white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.instruction-step p {
+    font-size: 0.9rem;
+    color: var(--charcoal-light);
+    margin: 0;
+}
+
+/* === WORKSPACE LAYOUT === */
+.tryon-workspace {
+    display: grid;
+    grid-template-columns: 280px 1fr 300px;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* === UPLOAD PANEL === */
+.upload-panel {
+    background: var(--white);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(183, 110, 121, 0.1);
+}
+
+.upload-panel h3,
+.canvas-panel h3,
+.styles-panel h3 {
+    font-size: 1rem;
+    color: var(--charcoal);
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(183, 110, 121, 0.1);
+}
+
+.upload-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.upload-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--rose-gold) 0%, var(--rose-gold-dark) 100%);
+    color: var(--white);
+    border: none;
+    border-radius: var(--border-radius-md);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    font-family: var(--font-body);
+}
+
+.upload-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+.upload-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.webcam-btn {
+    background: var(--white);
+    color: var(--rose-gold);
+    border: 2px solid var(--rose-gold);
+}
+
+.webcam-btn:hover {
+    background: var(--rose-gold);
+    color: var(--white);
+}
+
+.photo-placeholder {
+    aspect-ratio: 3/4;
+    border: 2px dashed rgba(183, 110, 121, 0.3);
+    border-radius: var(--border-radius-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    background: rgba(183, 110, 121, 0.03);
+}
+
+.photo-placeholder svg {
+    width: 60px;
+    height: 60px;
+    stroke: var(--rose-gold-light);
+    margin-bottom: 1rem;
+}
+
+.photo-placeholder p {
+    color: var(--charcoal-light);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.photo-placeholder small {
+    color: var(--charcoal-light);
+    font-size: 0.8rem;
+    opacity: 0.7;
+}
+
+.photo-placeholder.has-photo {
+    border-style: solid;
+    border-color: var(--rose-gold);
+    padding: 0;
+    overflow: hidden;
+}
+
+.photo-placeholder.has-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* === WEBCAM MODAL === */
+.webcam-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.webcam-container {
+    background: var(--white);
+    border-radius: var(--border-radius-xl);
+    padding: 2rem;
+    max-width: 600px;
+    width: 90%;
+    text-align: center;
+}
+
+.webcam-container h3 {
+    margin-bottom: 1rem;
+    color: var(--charcoal);
+}
+
+.webcam-container video {
+    width: 100%;
+    max-width: 480px;
+    border-radius: var(--border-radius-md);
+    margin-bottom: 1rem;
+    background: #000;
+}
+
+.webcam-controls {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+/* === CANVAS PANEL === */
+.canvas-panel {
+    background: var(--white);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(183, 110, 121, 0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.canvas-wrapper {
+    position: relative;
+    flex: 1;
+    min-height: 500px;
+    background: linear-gradient(135deg, #f8f4f0 0%, #fff 100%);
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+    border: 2px solid rgba(183, 110, 121, 0.1);
+}
+
+#tryonCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+}
+
+.canvas-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--charcoal-light);
+    font-size: 1rem;
+}
+
+.canvas-overlay.hidden {
+    display: none;
+}
+
+/* === CONTROLS === */
+.tryon-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--cream);
+    border-radius: var(--border-radius-md);
+    margin-top: 1rem;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.control-group label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--charcoal);
+}
+
+.control-group input[type="range"] {
+    -webkit-appearance: none;
+    height: 6px;
+    background: rgba(183, 110, 121, 0.2);
+    border-radius: 3px;
+    outline: none;
+}
+
+.control-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, var(--rose-gold) 0%, var(--soft-gold) 100%);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(183, 110, 121, 0.3);
+}
+
+.control-group span {
+    font-size: 0.8rem;
+    color: var(--charcoal-light);
+    text-align: center;
+}
+
+/* === ACTION BUTTONS === */
+.canvas-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.canvas-actions .btn {
+    flex: 1;
+    min-width: 140px;
+}
+
+/* === STYLES PANEL === */
+.styles-panel {
+    background: var(--white);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(183, 110, 121, 0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.styles-hint {
+    font-size: 0.85rem;
+    color: var(--charcoal-light);
+    margin-bottom: 1rem;
+}
+
+/* === CATEGORY TABS === */
+.style-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.category-tab {
+    padding: 0.5rem 1rem;
+    border: 1px solid rgba(183, 110, 121, 0.2);
+    background: var(--white);
+    color: var(--charcoal-light);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-family: var(--font-body);
+}
+
+.category-tab:hover,
+.category-tab.active {
+    background: var(--rose-gold);
+    color: var(--white);
+    border-color: var(--rose-gold);
+}
+
+/* === STYLES GALLERY === */
+.styles-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    flex: 1;
+    overflow-y: auto;
+    max-height: 450px;
+    padding-right: 0.5rem;
+}
+
+.styles-gallery::-webkit-scrollbar {
+    width: 4px;
+}
+
+.styles-gallery::-webkit-scrollbar-thumb {
+    background: var(--rose-gold-light);
+    border-radius: 2px;
+}
+
+.style-item {
+    aspect-ratio: 1;
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition-fast);
+    position: relative;
+    background: linear-gradient(135deg, #f8f4f0 0%, #fff 100%);
+}
+
+.style-item:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--rose-gold-light);
+}
+
+.style-item.selected {
+    border-color: var(--rose-gold);
+    box-shadow: 0 0 0 3px rgba(183, 110, 121, 0.2);
+}
+
+.style-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 0.5rem;
+}
+
+.style-item .style-name {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+    color: var(--white);
+    padding: 0.75rem 0.5rem 0.5rem;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.styles-note {
+    font-size: 0.8rem;
+    color: var(--charcoal-light);
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: rgba(183, 110, 121, 0.05);
+    border-radius: var(--border-radius-sm);
+}
+
+/* === TIPS SECTION === */
+.tips-section {
+    margin-bottom: 2rem;
+}
+
+.tips-section h3 {
+    font-size: 1.25rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: var(--charcoal);
+}
+
+.tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.tip-card {
+    background: var(--white);
+    border-radius: var(--border-radius-md);
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(183, 110, 121, 0.1);
+    transition: all var(--transition-normal);
+}
+
+.tip-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.tip-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 0.75rem;
+}
+
+.tip-card h4 {
+    font-size: 1rem;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+}
+
+.tip-card p {
+    font-size: 0.85rem;
+    color: var(--charcoal-light);
+    margin: 0;
+}
+
+/* === BOOK CTA === */
+.book-cta {
+    background: linear-gradient(135deg, var(--rose-gold) 0%, var(--rose-gold-dark) 100%);
+    border-radius: var(--border-radius-xl);
+    padding: 3rem;
+    text-align: center;
+    color: var(--white);
+    margin-bottom: 2rem;
+}
+
+.book-cta h2 {
+    color: var(--white);
+    margin-bottom: 0.75rem;
+}
+
+.book-cta p {
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 1.5rem;
+}
+
+.book-cta .btn-primary {
+    background: var(--white);
+    color: var(--rose-gold);
+}
+
+.book-cta .btn-primary:hover {
+    background: var(--cream);
+    transform: translateY(-2px);
+}
+
+/* === FOOTER === */
+.tryon-footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--charcoal-light);
+    font-size: 0.85rem;
+}
+
+.tryon-footer p {
+    margin-bottom: 0.5rem;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 1200px) {
+    .tryon-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .upload-panel,
+    .styles-panel {
+        order: 1;
+    }
+
+    .canvas-panel {
+        order: 0;
+    }
+
+    .styles-gallery {
+        grid-template-columns: repeat(4, 1fr);
+        max-height: 200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .tryon-container {
+        padding: 1rem;
+    }
+
+    .tryon-title {
+        font-size: 1.75rem;
+    }
+
+    .instructions-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .styles-gallery {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .tryon-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .canvas-actions .btn {
+        min-width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .instructions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .styles-gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

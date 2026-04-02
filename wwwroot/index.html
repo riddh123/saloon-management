@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lush Salon - Elegant Beauty & Wellness</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+</head>
+<body>
+    <!-- STATIC PUBLIC NAVBAR (replaces dynamic navbar.js) -->
+    <nav class="main-navbar" id="main-navbar">
+        <div class="navbar-logo">
+            <a href="index.html">
+                <span class="logo-icon">✂️</span>
+                <span class="logo-text">LUSH SALON</span>
+            </a>
+        </div>
+        <ul class="navbar-menu" id="nav-menu">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="register.html">Register</a></li>
+        </ul>
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </nav>
+    <style>
+        :root { --nav-bg:#FFFFFF; --nav-text:#2D2D2D; --nav-accent:#B76E79; --nav-hover:#FDF8F5; --nav-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .main-navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:var(--nav-bg);box-shadow:var(--nav-shadow);position:sticky;top:0;z-index:1000;width:100%;box-sizing:border-box;margin:0 auto;max-width:1400px}
+        .navbar-logo a{display:flex;align-items:center;text-decoration:none;gap:.5rem}
+        .logo-icon{font-size:1.8rem;color:var(--nav-accent)}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--nav-text);letter-spacing:1px}
+        .navbar-menu{display:flex;list-style:none;margin:0;padding:0;gap:.5rem}
+        .navbar-menu li a{display:block;padding:.75rem 1.25rem;text-decoration:none;color:var(--nav-text);font-family:'Inter',sans-serif;font-size:.95rem;font-weight:500;border-radius:8px;transition:all .3s ease}
+        .navbar-menu li a:hover{background:var(--nav-hover);color:var(--nav-accent)}
+        .navbar-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:5px}
+        .toggle-bar{width:25px;height:3px;background:var(--nav-text);border-radius:2px;transition:all .3s ease}
+        @media (max-width:768px){.navbar-toggle{display:flex}.navbar-menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:1rem;box-shadow:var(--nav-shadow)}.navbar-menu.active{display:flex}}
+    </style>
+    <script>
+        document.getElementById('navbar-toggle')?.addEventListener('click',function(){
+            document.getElementById('nav-menu').classList.toggle('active');
+        });
+    </script>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    Experience <span class="accent">Elegance</span><br>
+                    in Every Detail
+                </h1>
+                <p class="hero-subtitle">
+                    Indulge in luxurious beauty treatments crafted by our expert stylists. 
+                    Your journey to radiance begins here.
+                </p>
+                <div class="hero-cta">
+                    <a href="booking.html" class="btn btn-primary">Book Appointment</a>
+                    <a href="#services" class="btn btn-secondary">Explore Services</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&h=600&fit=crop" alt="Luxury Salon Interior">
+                <div class="floating-element top">
+                    <h4>💆‍♀️ Spa Treatments</h4>
+                    <p>Rejuvenate & Relax</p>
+                </div>
+                <div class="floating-element bottom">
+                    <h4>✨ Expert Stylists</h4>
+                    <p>15+ Years Experience</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features">
+            <div class="section-header">
+                <h2 class="section-title">Why Choose Lush Salon</h2>
+                <p class="section-subtitle">
+                    We blend luxury, expertise, and personalized care to create unforgettable experiences
+                </p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">👑</div>
+                    <h3 class="feature-title">Premium Quality</h3>
+                    <p class="feature-description">
+                        Only the finest products and latest techniques for exceptional results
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3 class="feature-title">Expert Artistry</h3>
+                    <p class="feature-description">
+                        Certified professionals with extensive training and creative vision
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💎</div>
+                    <h3 class="feature-title">Luxury Experience</h3>
+                    <p class="feature-description">
+                        Elegant ambiance designed for your comfort and relaxation
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📅</div>
+                    <h3 class="feature-title">Easy Booking</h3>
+                    <p class="feature-description">
+                        Seamless online scheduling that fits your busy lifestyle
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- New Digital Features Section -->
+        <section class="features" id="digital-features" style="background: linear-gradient(135deg, var(--rose-gold-light) 0%, var(--cream) 100%);">
+            <div class="section-header">
+                <h2 class="section-title">✨ Try Our New Features</h2>
+                <p class="section-subtitle">
+                    Experience our innovative digital tools designed to enhance your salon journey
+                </p>
+            </div>
+            <div class="features-grid">
+                <a href="virtual-tryon.html" class="feature-card" style="text-decoration: none; cursor: pointer;">
+                    <div class="feature-icon">💇‍♀️</div>
+                    <h3 class="feature-title">Virtual Try-On</h3>
+                    <p class="feature-description">
+                        Preview different hairstyles on your photo before your appointment
+                    </p>
+                </a>
+                <div class="feature-card" onclick="document.getElementById('chatbotButton').click()" style="cursor: pointer;">
+                    <div class="feature-icon">🤖</div>
+                    <h3 class="feature-title">AI Chatbot</h3>
+                    <p class="feature-description">
+                        Get instant answers about services, pricing, and availability 24/7
+                    </p>
+                </div>
+                <a href="payment.html" class="feature-card" style="text-decoration: none; cursor: pointer;">
+                    <div class="feature-icon">💳</div>
+                    <h3 class="feature-title">Easy Payment</h3>
+                    <p class="feature-description">
+                        Secure online payment with Card, UPI, and Net Banking options
+                    </p>
+                </a>
+                <a href="reports.html" class="feature-card" style="text-decoration: none; cursor: pointer;">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">Analytics Dashboard</h3>
+                    <p class="feature-description">
+                        Business insights and reports for salon administrators
+                    </p>
+                </a>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section class="services" id="services">
+            <div class="section-header">
+                <h2 class="section-title">Our Signature Services</h2>
+                <p class="section-subtitle">
+                    Discover our curated collection of beauty and wellness treatments
+                </p>
+            </div>
+            <div class="services-grid" id="servicesGrid">
+                <!-- Services will be loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section class="testimonials" id="testimonials">
+            <div class="section-header">
+                <h2 class="section-title">Client Experiences</h2>
+                <p class="section-subtitle">
+                    Hear what our valued clients have to say about their transformations
+                </p>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <p class="testimonial-text">
+                        "The attention to detail and luxurious atmosphere make every visit special. 
+                        The staff truly understands beauty and elegance."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar"></div>
+                        <div class="author-info">
+                            <h4>Priya Sharma</h4>
+                            <p>Regular Client</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p class="testimonial-text">
+                        "From the moment I walked in, I felt pampered. The results exceeded my expectations, 
+                        and I left feeling absolutely radiant."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar"></div>
+                        <div class="author-info">
+                            <h4>Neha Patel</h4>
+                            <p>First-time Visitor</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p class="testimonial-text">
+                        "Professional, skilled, and incredibly welcoming. Lush Salon has become my 
+                        sanctuary for self-care and beauty treatments."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar"></div>
+                        <div class="author-info">
+                            <h4>Anjali Gupta</h4>
+                            <p>VIP Member</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="faq-section" id="faq">
+            <div class="section-header">
+                <h2 class="section-title">Frequently Asked Questions</h2>
+                <p class="section-subtitle">
+                    Everything you need to know about our services and booking process
+                </p>
+            </div>
+            <div class="faq-container" id="faqContainer">
+                <!-- FAQs will be loaded dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Lush Salon</h3>
+                <p>Your destination for elegant beauty and wellness experiences.</p>
+                <p>Where luxury meets expertise.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="#home">Home</a>
+                <a href="#services">Services</a>
+                <a href="login.html">Book Appointment</a>
+                <a href="register.html">Register</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>📧 Udaylush1234@gmail.com</p>
+                <p>📞 +91 7718813218</p>
+                <p>📍 city of joy garden, mulund station, mulund (w)</p>
+            </div>
+            <div class="footer-section">
+                <h3>Hours</h3>
+                <p>Monday - Friday: 9am - 8pm</p>
+                <p>Saturday: 10am - 6pm</p>
+                <p>Sunday: Closed</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Lush Salon. All rights reserved. Crafted with elegance.</p>
+        </div>
+    </footer>
+
+    <!-- Chatbot Button & Modal -->
+    <div id="chatbotButton" class="chatbot-button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+    </div>
+
+    <div id="chatbotModal" class="chatbot-modal">
+        <div class="chatbot-header">
+            <h3>Lush Salon Assistant</h3>
+            <button id="closeChatbot" class="close-chat">×</button>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input-container">
+            <input type="text" id="chatInput" placeholder="Ask me anything about our salon...">
+            <button id="sendMessage" class="send-btn">Send</button>
+        </div>
+    </div>
+
+    <!-- Load navbar component dynamically -->
+    <!-- Removed dynamic navbar.js; using static navbar above -->
+    <script src="js/chatbot.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

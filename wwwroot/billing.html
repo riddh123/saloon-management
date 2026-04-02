@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing & Invoice - Lush Salon</title>
+    
+    <!-- ============================================
+         BILLING & INVOICE PAGE
+         ============================================
+         
+         PURPOSE:
+         Display bills, invoices, and payment options
+         for completed or upcoming appointments.
+         
+         FEATURES:
+         - Invoice display with itemized billing
+         - Payment status tracking
+         - Pay Now button with payment form
+         - Payment success/failure messages
+         - Download invoice option
+         
+         BACKEND INTEGRATION POINTS:
+         - [TODO] GET /api/billing/user/{id} - Get user bills
+         - [TODO] GET /api/billing/{id} - Get specific invoice
+         - [TODO] POST /api/payments - Process payment
+         ============================================ -->
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Billing Page Specific Styles */
+        .billing-main {
+            padding-top: 100px;
+            min-height: 100vh;
+            background: var(--cream);
+        }
+
+        .billing-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: var(--charcoal-light);
+        }
+
+        /* Invoice Card */
+        .invoice-card {
+            background: var(--white);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .invoice-header {
+            background: linear-gradient(135deg, var(--rose-gold) 0%, var(--soft-gold) 100%);
+            color: white;
+            padding: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .invoice-logo h2 {
+            font-size: 1.75rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .invoice-logo p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .invoice-meta {
+            text-align: right;
+        }
+
+        .invoice-number {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .invoice-date {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .invoice-body {
+            padding: 2rem;
+        }
+
+        /* Customer & Salon Info */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .info-section h4 {
+            color: var(--rose-gold);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+        }
+
+        .info-section p {
+            color: var(--charcoal);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Invoice Table */
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+
+        .invoice-table th {
+            text-align: left;
+            padding: 1rem;
+            background: var(--cream);
+            color: var(--charcoal);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .invoice-table th:last-child {
+            text-align: right;
+        }
+
+        .invoice-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(183, 110, 121, 0.1);
+            color: var(--charcoal);
+        }
+
+        .invoice-table td:last-child {
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .service-name {
+            font-weight: 500;
+        }
+
+        .service-desc {
+            font-size: 0.85rem;
+            color: var(--charcoal-light);
+            margin-top: 0.25rem;
+        }
+
+        /* Invoice Totals */
+        .invoice-totals {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .totals-table {
+            width: 300px;
+        }
+
+        .totals-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed rgba(183, 110, 121, 0.15);
+        }
+
+        .totals-row.grand-total {
+            border-bottom: none;
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+            border-top: 2px solid var(--rose-gold);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .totals-row.grand-total .amount {
+            color: var(--rose-gold);
+        }
+
+        .totals-row .label {
+            color: var(--charcoal-light);
+        }
+
+        .totals-row .amount {
+            color: var(--charcoal);
+            font-weight: 500;
+        }
+
+        .totals-row.discount .amount {
+            color: var(--success);
+        }
+
+        /* Payment Status */
+        .payment-status-section {
+            background: var(--cream);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-md);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-info h4 {
+            color: var(--charcoal);
+            margin-bottom: 0.25rem;
+        }
+
+        .status-info p {
+            font-size: 0.9rem;
+            color: var(--charcoal-light);
+        }
+
+        .status-badge {
+            padding: 0.75rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-pending {
+            background: rgba(241, 196, 15, 0.15);
+            color: #F39C12;
+        }
+
+        .status-paid {
+            background: rgba(107, 157, 119, 0.15);
+            color: var(--success);
+        }
+
+        /* Action Buttons */
+        .invoice-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            padding: 2rem;
+            background: var(--cream);
+            border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
+        }
+
+        .invoice-actions .btn {
+            padding: 1rem 2rem;
+        }
+
+        /* Payment Modal */
+        .payment-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 1rem;
+        }
+
+        .payment-modal.active {
+            display: flex;
+        }
+
+        .payment-modal-content {
+            background: var(--white);
+            border-radius: var(--border-radius-xl);
+            padding: 2rem;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .payment-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(183, 110, 121, 0.1);
+        }
+
+        .payment-modal-header h3 {
+            color: var(--charcoal);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--charcoal-light);
+        }
+
+        .payment-amount {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .payment-amount .label {
+            font-size: 0.9rem;
+            color: var(--charcoal-light);
+        }
+
+        .payment-amount .amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--rose-gold);
+        }
+
+        /* Payment Form */
+        .payment-form .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .payment-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--charcoal);
+            font-size: 0.9rem;
+        }
+
+        .payment-form input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid rgba(183, 110, 121, 0.2);
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            font-family: var(--font-body);
+        }
+
+        .payment-form input:focus {
+            outline: none;
+            border-color: var(--rose-gold);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .simulation-warning {
+            background: #FFF3CD;
+            border: 1px solid #FFEEBA;
+            padding: 0.75rem;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: #856404;
+            text-align: center;
+        }
+
+        /* Result Messages */
+        .result-message {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .result-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2.5rem;
+        }
+
+        .result-icon.success {
+            background: rgba(107, 157, 119, 0.15);
+        }
+
+        .result-icon.failure {
+            background: rgba(216, 74, 74, 0.15);
+        }
+
+        .result-message h4 {
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-message p {
+            color: var(--charcoal-light);
+            margin-bottom: 1rem;
+        }
+
+        /* Past Bills */
+        .past-bills {
+            margin-top: 2rem;
+        }
+
+        .past-bills h3 {
+            margin-bottom: 1rem;
+            color: var(--charcoal);
+        }
+
+        .bill-item {
+            background: var(--white);
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .bill-info h4 {
+            color: var(--charcoal);
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .bill-info p {
+            color: var(--charcoal-light);
+            font-size: 0.85rem;
+        }
+
+        .bill-amount {
+            text-align: right;
+        }
+
+        .bill-amount .price {
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .bill-amount .status {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 0.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .invoice-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .invoice-meta {
+                text-align: left;
+            }
+
+            .invoice-table {
+                font-size: 0.85rem;
+            }
+
+            .invoice-actions {
+                flex-direction: column;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- FULL CUSTOMER NAVBAR (Identical across customer pages) -->
+    <nav class="main-navbar" id="main-navbar">
+        <div class="navbar-logo">
+            <a href="index.html">
+                <span class="logo-icon">✂️</span>
+                <span class="logo-text">LUSH SALON</span>
+            </a>
+        </div>
+        <ul class="navbar-menu" id="nav-menu">
+            <li><a href="customer-dashboard.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="appointment.html">Book Appointment</a></li>
+            <li><a href="customer-dashboard.html#my-bookings">My Bookings</a></li>
+            <li><a href="customer-dashboard.html#profile">Profile</a></li>
+        </ul>
+        <div class="navbar-auth" id="nav-auth">
+            <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </nav>
+    <style>
+        :root { --nav-bg:#FFFFFF; --nav-text:#2D2D2D; --nav-accent:#B76E79; --nav-hover:#FDF8F5; --nav-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .main-navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:var(--nav-bg);box-shadow:var(--nav-shadow);position:sticky;top:0;z-index:1000;width:100%;box-sizing:border-box;margin:0 auto;max-width:1400px;min-height:70px;flex-wrap:nowrap}
+        .navbar-logo{flex-shrink:0}
+        .navbar-logo a{display:flex;align-items:center;text-decoration:none;gap:.5rem;white-space:nowrap}
+        .logo-icon{font-size:1.8rem;color:var(--nav-accent);flex-shrink:0}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--nav-text);letter-spacing:1px;flex-shrink:0}
+        .navbar-menu{display:flex;list-style:none;margin:0;padding:0;gap:.5rem;flex:1;justify-content:center;flex-wrap:nowrap}
+        .navbar-menu li{white-space:nowrap}
+        .navbar-menu li a{display:block;padding:.75rem 1.25rem;text-decoration:none;color:var(--nav-text);font-family:'Inter',sans-serif;font-size:.95rem;font-weight:500;border-radius:8px;transition:all .3s ease}
+        .navbar-menu li a:hover{background:var(--nav-hover);color:var(--nav-accent)}
+        .navbar-auth{display:flex;gap:.75rem;flex-shrink:0}
+        .nav-btn{padding:.6rem 1.5rem;border-radius:25px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s ease;text-decoration:none;border:none;white-space:nowrap}
+        .nav-btn-logout{background:var(--nav-accent);color:#fff;border:2px solid var(--nav-accent)}
+        .nav-btn-logout:hover{background:#a25d67;border-color:#a25d67}
+        .navbar-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:5px;flex-shrink:0}
+        .toggle-bar{width:25px;height:3px;background:var(--nav-text);border-radius:2px;transition:all .3s ease}
+        @media (max-width:768px){.navbar-toggle{display:flex}.navbar-menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:1rem;box-shadow:var(--nav-shadow);flex:none}.navbar-menu.active{display:flex}.navbar-auth{display:none}.navbar-auth.active{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;margin-top:-1rem;padding:1rem;background:var(--nav-bg)}}
+    </style>
+    <script>
+        // Reset navbar menu on page load
+        window.addEventListener('load', function() {
+            document.getElementById('nav-menu')?.classList.remove('active');
+            document.getElementById('nav-auth')?.classList.remove('active');
+        });
+        document.getElementById('navbar-toggle')?.addEventListener('click',function(){
+            document.getElementById('nav-menu').classList.toggle('active');
+            document.getElementById('nav-auth').classList.toggle('active');
+        });
+    </script>
+
+    <!-- Main Content -->
+    <main class="billing-main">
+        <div class="billing-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>🧾 Billing & Invoices</h1>
+                <p>View your bills and make payments securely</p>
+            </div>
+
+            <!-- Current Invoice -->
+            <div class="invoice-card" id="currentInvoice">
+                <div class="invoice-header">
+                    <div class="invoice-logo">
+                        <h2>Lush Salon</h2>
+                        <p>Beauty & Wellness</p>
+                    </div>
+                    <div class="invoice-meta">
+                        <div class="invoice-number">Invoice #LS-INV-2026-0042</div>
+                        <div class="invoice-date">Date: January 25, 2026</div>
+                    </div>
+                </div>
+
+                <div class="invoice-body">
+                    <!-- Customer & Salon Info -->
+                    <div class="info-grid">
+                        <div class="info-section">
+                            <h4>Bill To</h4>
+                            <p>
+                                <strong>John Smith</strong><br>
+                                john@example.com<br>
+                                +91 98765 43210<br>
+                                123 Customer Street, Mumbai
+                            </p>
+                        </div>
+                        <div class="info-section">
+                            <h4>Salon Details</h4>
+                            <p>
+                                <strong>Lush Salon</strong><br>
+                                city of joy garden, mulund station, mulund (w)<br>
+                                Udaylush1234@gmail.com<br>
+                                +91 7718813218
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Invoice Items -->
+                    <table class="invoice-table">
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="service-name">Hair Coloring</div>
+                                    <div class="service-desc">Full head color with premium dye</div>
+                                </td>
+                                <td>1</td>
+                                <td>₹3,500</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="service-name">Classic Haircut</div>
+                                    <div class="service-desc">Professional cut with styling</div>
+                                </td>
+                                <td>1</td>
+                                <td>₹800</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="service-name">Hair Treatment</div>
+                                    <div class="service-desc">Deep conditioning treatment</div>
+                                </td>
+                                <td>1</td>
+                                <td>₹1,200</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Totals -->
+                    <div class="invoice-totals">
+                        <div class="totals-table">
+                            <div class="totals-row">
+                                <span class="label">Subtotal</span>
+                                <span class="amount">₹5,500</span>
+                            </div>
+                            <div class="totals-row">
+                                <span class="label">GST (18%)</span>
+                                <span class="amount">₹990</span>
+                            </div>
+                            <div class="totals-row discount">
+                                <span class="label">Discount (10%)</span>
+                                <span class="amount">-₹550</span>
+                            </div>
+                            <div class="totals-row grand-total">
+                                <span class="label">Total</span>
+                                <span class="amount">₹5,940</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Status -->
+                    <div class="payment-status-section">
+                        <div class="status-info">
+                            <h4>Payment Status</h4>
+                            <p>Due Date: January 30, 2026</p>
+                        </div>
+                        <span class="status-badge status-pending" id="statusBadge">Pending</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="invoice-actions">
+                    <button class="btn btn-secondary" onclick="downloadInvoice()">📥 Download Invoice</button>
+                    <button class="btn btn-primary" onclick="openPaymentModal()" id="payNowBtn">💳 Pay Now ₹5,940</button>
+                </div>
+            </div>
+
+            <!-- Past Bills -->
+            <section class="past-bills">
+                <h3>📋 Payment History</h3>
+                
+                <div class="bill-item">
+                    <div class="bill-info">
+                        <h4>Invoice #LS-INV-2026-0038</h4>
+                        <p>January 10, 2026 • Classic Facial, Manicure</p>
+                    </div>
+                    <div class="bill-amount">
+                        <div class="price">₹2,700</div>
+                        <span class="status status-paid">Paid</span>
+                    </div>
+                </div>
+
+                <div class="bill-item">
+                    <div class="bill-info">
+                        <h4>Invoice #LS-INV-2025-0156</h4>
+                        <p>December 22, 2025 • Swedish Massage</p>
+                    </div>
+                    <div class="bill-amount">
+                        <div class="price">₹2,950</div>
+                        <span class="status status-paid">Paid</span>
+                    </div>
+                </div>
+
+                <div class="bill-item">
+                    <div class="bill-info">
+                        <h4>Invoice #LS-INV-2025-0142</h4>
+                        <p>December 05, 2025 • Hair Coloring</p>
+                    </div>
+                    <div class="bill-amount">
+                        <div class="price">₹4,130</div>
+                        <span class="status status-paid">Paid</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Payment Modal -->
+    <div class="payment-modal" id="paymentModal">
+        <div class="payment-modal-content">
+            <!-- Payment Form View -->
+            <div id="paymentFormView">
+                <div class="payment-modal-header">
+                    <h3>💳 Make Payment</h3>
+                    <button class="close-modal" onclick="closePaymentModal()">×</button>
+                </div>
+
+                <div class="simulation-warning">
+                    ⚠️ SIMULATION: No real payment will be processed
+                </div>
+
+                <div class="payment-amount">
+                    <div class="label">Amount to Pay</div>
+                    <div class="amount">₹5,940</div>
+                </div>
+
+                <form class="payment-form" id="paymentForm" onsubmit="processPayment(event)">
+                    <div class="form-group">
+                        <label for="cardNumber">Card Number</label>
+                        <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" 
+                               maxlength="19" required oninput="formatCardNumber(this)">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cardName">Cardholder Name</label>
+                        <input type="text" id="cardName" placeholder="Name on card" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="expiry">Expiry Date</label>
+                            <input type="text" id="expiry" placeholder="MM/YY" 
+                                   maxlength="5" required oninput="formatExpiry(this)">
+                        </div>
+                        <div class="form-group">
+                            <label for="cvv">CVV</label>
+                            <input type="password" id="cvv" placeholder="•••" 
+                                   maxlength="4" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                        Pay ₹5,940
+                    </button>
+                </form>
+            </div>
+
+            <!-- Success View -->
+            <div id="successView" style="display: none;">
+                <div class="result-message">
+                    <div class="result-icon success">✓</div>
+                    <h4>Payment Successful!</h4>
+                    <p>Your payment of ₹5,940 has been processed.</p>
+                    <p style="font-size: 0.9rem; color: var(--charcoal);">
+                        Transaction ID: <strong id="transactionId"></strong>
+                    </p>
+                    <button class="btn btn-primary" onclick="closePaymentModal()" style="margin-top: 1rem;">
+                        Done
+                    </button>
+                </div>
+            </div>
+
+            <!-- Failure View -->
+            <div id="failureView" style="display: none;">
+                <div class="result-message">
+                    <div class="result-icon failure">✕</div>
+                    <h4>Payment Failed</h4>
+                    <p>Your payment could not be processed. Please try again.</p>
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button class="btn btn-secondary" onclick="closePaymentModal()" style="flex: 1;">
+                            Cancel
+                        </button>
+                        <button class="btn btn-primary" onclick="retryPayment()" style="flex: 1;">
+                            Try Again
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div id="chatbotButton" class="chatbot-button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+    </div>
+
+    <div id="chatbotModal" class="chatbot-modal">
+        <div class="chatbot-header">
+            <h3>Lush Salon Assistant</h3>
+            <button id="closeChatbot" class="close-chat">×</button>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input-container">
+            <input type="text" id="chatInput" placeholder="Ask about billing...">
+            <button id="sendMessage" class="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script src="js/chatbot.js"></script>
+    <script>
+        /* ============================================
+           BILLING PAGE JAVASCRIPT
+           ============================================
+           
+           PURPOSE:
+           Handle invoice display and payment simulation.
+           
+           TODO [BACKEND INTEGRATION]:
+           - GET /api/billing/user/{id} - Fetch bills
+           - POST /api/payments - Process payment
+           ============================================ */
+
+        function openPaymentModal() {
+            document.getElementById('paymentModal').classList.add('active');
+            document.getElementById('paymentFormView').style.display = 'block';
+            document.getElementById('successView').style.display = 'none';
+            document.getElementById('failureView').style.display = 'none';
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+            document.getElementById('paymentForm').reset();
+        }
+
+        function formatCardNumber(input) {
+            let value = input.value.replace(/\s/g, '').replace(/\D/g, '');
+            value = value.substring(0, 16);
+            let formatted = '';
+            for (let i = 0; i < value.length; i++) {
+                if (i > 0 && i % 4 === 0) formatted += ' ';
+                formatted += value[i];
+            }
+            input.value = formatted;
+        }
+
+        function formatExpiry(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            input.value = value;
+        }
+
+        function processPayment(event) {
+            event.preventDefault();
+            
+            // Validate inputs
+            const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+            const cardName = document.getElementById('cardName').value;
+            const expiry = document.getElementById('expiry').value;
+            const cvv = document.getElementById('cvv').value;
+
+            if (cardNumber.length < 13) {
+                alert('Please enter a valid card number');
+                return;
+            }
+
+            if (cvv.length < 3) {
+                alert('Please enter a valid CVV');
+                return;
+            }
+
+            // Show processing
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Processing...';
+            submitBtn.disabled = true;
+
+            // Simulate payment (90% success rate)
+            setTimeout(() => {
+                const isSuccess = Math.random() < 0.9;
+
+                if (isSuccess) {
+                    showSuccess();
+                } else {
+                    showFailure();
+                }
+
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }, 2000);
+        }
+
+        function showSuccess() {
+            document.getElementById('paymentFormView').style.display = 'none';
+            document.getElementById('successView').style.display = 'block';
+            document.getElementById('failureView').style.display = 'none';
+            
+            // Generate transaction ID
+            const txnId = 'TXN' + Date.now().toString().slice(-10);
+            document.getElementById('transactionId').textContent = txnId;
+
+            // Update status on page
+            document.getElementById('statusBadge').textContent = 'Paid';
+            document.getElementById('statusBadge').className = 'status-badge status-paid';
+            document.getElementById('payNowBtn').style.display = 'none';
+        }
+
+        function showFailure() {
+            document.getElementById('paymentFormView').style.display = 'none';
+            document.getElementById('successView').style.display = 'none';
+            document.getElementById('failureView').style.display = 'block';
+        }
+
+        function retryPayment() {
+            document.getElementById('paymentFormView').style.display = 'block';
+            document.getElementById('successView').style.display = 'none';
+            document.getElementById('failureView').style.display = 'none';
+            document.getElementById('paymentForm').reset();
+        }
+
+        function downloadInvoice() {
+            alert('Invoice Download\n\nThis feature will be available after backend integration.\n\nThe PDF will include:\n• Itemized billing\n• GST details\n• Payment status');
+        }
+
+        // Expose functions
+        window.openPaymentModal = openPaymentModal;
+        window.closePaymentModal = closePaymentModal;
+        window.processPayment = processPayment;
+        window.retryPayment = retryPayment;
+        window.downloadInvoice = downloadInvoice;
+    </script>
+    <!-- Static full navbar in use; dynamic navbar disabled -->
+    <script src="js/auth.js?v=20260209"></script>
+</body>
+</html>

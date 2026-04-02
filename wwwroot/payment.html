@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Lush Salon</title>
+    
+    <!-- ============================================
+         PAYMENT SIMULATION PAGE
+         ============================================
+         
+         PURPOSE:
+         Simulates an online payment interface for
+         salon services billing and checkout.
+         
+         FEATURES:
+         - View billing summary
+         - Payment method selection
+         - Card payment form with validation
+         - UPI payment option (simulated)
+         - Success/failure feedback
+         
+         IMPORTANT:
+         This is a SIMULATION for demonstration only.
+         No actual payment processing occurs.
+         No sensitive data is transmitted or stored.
+         
+         LIMITATIONS:
+         - Frontend-only validation
+         - No real payment gateway integration
+         - Card data is not processed
+         - Simulated success/failure
+         
+         FUTURE SCOPE:
+         - Integrate Razorpay/Stripe/PayU gateway
+         - Add secure tokenization
+         - Implement PCI-DSS compliance
+         - Add receipt generation
+         - Email confirmation
+         
+         BACKEND INTEGRATION POINTS:
+         - [TODO] POST /api/payments/initiate - Start payment
+         - [TODO] POST /api/payments/verify - Verify payment
+         - [TODO] GET /api/payments/receipt/{id} - Get receipt
+         - [TODO] POST /api/payments/refund - Process refund
+         ============================================ -->
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/payment.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- FULL CUSTOMER NAVBAR (Identical across customer pages) -->
+    <nav class="main-navbar" id="main-navbar">
+        <div class="navbar-logo">
+            <a href="index.html">
+                <span class="logo-icon">✂️</span>
+                <span class="logo-text">LUSH SALON</span>
+            </a>
+        </div>
+        <ul class="navbar-menu" id="nav-menu">
+            <li><a href="customer-dashboard.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="appointment.html">Book Appointment</a></li>
+            <li><a href="customer-dashboard.html#my-bookings">My Bookings</a></li>
+            <li><a href="customer-dashboard.html#profile">Profile</a></li>
+        </ul>
+        <div class="navbar-auth" id="nav-auth">
+            <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </nav>
+    <style>
+        :root { --nav-bg:#FFFFFF; --nav-text:#2D2D2D; --nav-accent:#B76E79; --nav-hover:#FDF8F5; --nav-shadow:0 2px 10px rgba(0,0,0,0.1); }
+        .main-navbar{display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;background:var(--nav-bg);box-shadow:var(--nav-shadow);position:sticky;top:0;z-index:1000;width:100%;box-sizing:border-box;margin:0 auto;max-width:1400px;min-height:70px;flex-wrap:nowrap}
+        .navbar-logo a{display:flex;align-items:center;text-decoration:none;gap:.5rem}
+        .logo-icon{font-size:1.8rem;color:var(--nav-accent)}
+        .logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--nav-text);letter-spacing:1px}
+        .navbar-menu{display:flex;list-style:none;margin:0;padding:0;gap:.5rem}
+        .navbar-menu li a{display:block;padding:.75rem 1.25rem;text-decoration:none;color:var(--nav-text);font-family:'Inter',sans-serif;font-size:.95rem;font-weight:500;border-radius:8px;transition:all .3s ease}
+        .navbar-menu li a:hover{background:var(--nav-hover);color:var(--nav-accent)}
+        .navbar-auth{display:flex;gap:.75rem}
+        .nav-btn{padding:.6rem 1.5rem;border-radius:25px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s ease;text-decoration:none;border:none}
+        .nav-btn-logout{background:var(--nav-accent);color:#fff;border:2px solid var(--nav-accent)}
+        .nav-btn-logout:hover{background:#a25d67;border-color:#a25d67}
+        .navbar-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:5px}
+        .toggle-bar{width:25px;height:3px;background:var(--nav-text);border-radius:2px;transition:all .3s ease}
+        @media (max-width:768px){.navbar-toggle{display:flex}.navbar-menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--nav-bg);flex-direction:column;padding:1rem;box-shadow:var(--nav-shadow)}.navbar-menu.active{display:flex}.navbar-auth{display:none}.navbar-auth.active{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;margin-top:-1rem;padding:1rem;background:var(--nav-bg)}}
+    </style>
+    <script>
+        document.getElementById('navbar-toggle')?.addEventListener('click',function(){
+            document.getElementById('nav-menu').classList.toggle('active');
+            document.getElementById('nav-auth').classList.toggle('active');
+        });
+    </script>
+
+    <!-- Main Content -->
+    <main class="payment-main">
+        <div class="payment-container">
+            <!-- Simulation Warning Banner -->
+            <div class="simulation-banner">
+                <span class="simulation-icon">⚠️</span>
+                <div class="simulation-text">
+                    <strong>PAYMENT SIMULATION</strong>
+                    <p>This is a demonstration interface. No real transactions will occur. Card details are not stored or transmitted.</p>
+                </div>
+            </div>
+
+            <div class="payment-layout">
+                <!-- Left: Billing Summary -->
+                <section class="billing-summary">
+                    <h2>📋 Billing Summary</h2>
+                    
+                    <div class="order-details">
+                        <div class="order-header">
+                            <h3>Order #LS-2026-001</h3>
+                            <span class="order-date">January 25, 2026</span>
+                        </div>
+                        
+                        <div class="order-items" id="orderItems">
+                            <!-- Items loaded dynamically -->
+                        </div>
+                        
+                        <div class="order-totals">
+                            <div class="total-row">
+                                <span>Subtotal</span>
+                                <span id="subtotal">₹0</span>
+                            </div>
+                            <div class="total-row">
+                                <span>GST (18%)</span>
+                                <span id="gst">₹0</span>
+                            </div>
+                            <div class="total-row discount">
+                                <span>Discount (10%)</span>
+                                <span id="discount">-₹0</span>
+                            </div>
+                            <div class="total-row grand-total">
+                                <span>Total Amount</span>
+                                <span id="grandTotal">₹0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="coupon-section">
+                        <h4>🎁 Have a coupon?</h4>
+                        <div class="coupon-input">
+                            <input type="text" id="couponCode" placeholder="Enter coupon code">
+                            <button class="btn btn-secondary" onclick="applyCoupon()">Apply</button>
+                        </div>
+                        <p id="couponMessage" class="coupon-message"></p>
+                    </div>
+                </section>
+
+                <!-- Right: Payment Form -->
+                <section class="payment-form-section">
+                    <h2>💳 Payment Method</h2>
+                    
+                    <!-- Payment Method Tabs -->
+                    <div class="payment-tabs">
+                        <button class="payment-tab active" data-method="card" onclick="selectPaymentMethod('card')">
+                            <span class="tab-icon">💳</span>
+                            Credit/Debit Card
+                        </button>
+                        <button class="payment-tab" data-method="upi" onclick="selectPaymentMethod('upi')">
+                            <span class="tab-icon">📱</span>
+                            UPI
+                        </button>
+                        <button class="payment-tab" data-method="netbanking" onclick="selectPaymentMethod('netbanking')">
+                            <span class="tab-icon">🏦</span>
+                            Net Banking
+                        </button>
+                    </div>
+
+                    <!-- Card Payment Form -->
+                    <div class="payment-method-content" id="cardPayment">
+                        <form id="cardForm" class="card-form" onsubmit="processPayment(event)">
+                            <div class="form-group">
+                                <label for="cardNumber">Card Number</label>
+                                <div class="card-input-wrapper">
+                                    <input type="text" id="cardNumber" 
+                                           placeholder="1234 5678 9012 3456" 
+                                           maxlength="19"
+                                           required
+                                           oninput="formatCardNumber(this)">
+                                    <div class="card-icons">
+                                        <span class="card-icon visa">VISA</span>
+                                        <span class="card-icon mastercard">MC</span>
+                                    </div>
+                                </div>
+                                <span class="field-error" id="cardNumberError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cardName">Cardholder Name</label>
+                                <input type="text" id="cardName" 
+                                       placeholder="Name as on card" 
+                                       required
+                                       pattern="[A-Za-z\s]+">
+                                <span class="field-error" id="cardNameError"></span>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="expiryDate">Expiry Date</label>
+                                    <input type="text" id="expiryDate" 
+                                           placeholder="MM/YY" 
+                                           maxlength="5"
+                                           required
+                                           oninput="formatExpiry(this)">
+                                    <span class="field-error" id="expiryError"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="cvv">CVV</label>
+                                    <div class="cvv-wrapper">
+                                        <input type="password" id="cvv" 
+                                               placeholder="•••" 
+                                               maxlength="4"
+                                               required
+                                               oninput="formatCVV(this)">
+                                        <span class="cvv-info" title="3 or 4 digit security code on your card">?</span>
+                                    </div>
+                                    <span class="field-error" id="cvvError"></span>
+                                </div>
+                            </div>
+
+                            <div class="save-card-option">
+                                <input type="checkbox" id="saveCard">
+                                <label for="saveCard">Save card for future payments (Demo only)</label>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary pay-btn" id="payBtn">
+                                <span class="pay-btn-text">Pay ₹<span id="payAmount">0</span></span>
+                                <span class="pay-btn-loading" style="display:none;">Processing...</span>
+                            </button>
+                        </form>
+
+                        <div class="secure-badge">
+                            <span>🔒</span>
+                            <p>Your payment is secured with 256-bit SSL encryption</p>
+                        </div>
+                    </div>
+
+                    <!-- UPI Payment -->
+                    <div class="payment-method-content" id="upiPayment" style="display:none;">
+                        <div class="upi-options">
+                            <h4>Select UPI App</h4>
+                            <div class="upi-apps">
+                                <button class="upi-app" onclick="selectUPI('gpay')">
+                                    <span class="upi-icon">G</span>
+                                    Google Pay
+                                </button>
+                                <button class="upi-app" onclick="selectUPI('phonepe')">
+                                    <span class="upi-icon">P</span>
+                                    PhonePe
+                                </button>
+                                <button class="upi-app" onclick="selectUPI('paytm')">
+                                    <span class="upi-icon">₹</span>
+                                    Paytm
+                                </button>
+                            </div>
+                            
+                            <div class="upi-divider">
+                                <span>OR</span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="upiId">Enter UPI ID</label>
+                                <input type="text" id="upiId" placeholder="yourname@upi">
+                                <span class="field-error" id="upiError"></span>
+                            </div>
+                            
+                            <button class="btn btn-primary pay-btn" onclick="processUPIPayment()">
+                                Pay ₹<span id="upiPayAmount">0</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Net Banking -->
+                    <div class="payment-method-content" id="netbankingPayment" style="display:none;">
+                        <div class="netbanking-options">
+                            <h4>Select Your Bank</h4>
+                            <div class="bank-list">
+                                <label class="bank-option">
+                                    <input type="radio" name="bank" value="sbi">
+                                    <span>State Bank of India</span>
+                                </label>
+                                <label class="bank-option">
+                                    <input type="radio" name="bank" value="hdfc">
+                                    <span>HDFC Bank</span>
+                                </label>
+                                <label class="bank-option">
+                                    <input type="radio" name="bank" value="icici">
+                                    <span>ICICI Bank</span>
+                                </label>
+                                <label class="bank-option">
+                                    <input type="radio" name="bank" value="axis">
+                                    <span>Axis Bank</span>
+                                </label>
+                                <label class="bank-option">
+                                    <input type="radio" name="bank" value="kotak">
+                                    <span>Kotak Mahindra Bank</span>
+                                </label>
+                            </div>
+                            
+                            <button class="btn btn-primary pay-btn" onclick="processNetBanking()">
+                                Proceed to Bank ₹<span id="nbPayAmount">0</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Payment Success Modal -->
+    <div class="payment-modal" id="successModal">
+        <div class="modal-content success">
+            <div class="modal-icon">✓</div>
+            <h2>Payment Successful!</h2>
+            <p class="transaction-id">Transaction ID: <strong id="transactionId"></strong></p>
+            <p>Thank you for your payment. A confirmation has been sent to your email.</p>
+            <div class="modal-details">
+                <div class="detail-row">
+                    <span>Amount Paid</span>
+                    <span id="paidAmount">₹0</span>
+                </div>
+                <div class="detail-row">
+                    <span>Payment Method</span>
+                    <span id="paymentMethod">Card</span>
+                </div>
+                <div class="detail-row">
+                    <span>Date</span>
+                    <span id="paymentDate"></span>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="downloadReceipt()">📥 Download Receipt</button>
+                <button class="btn btn-primary" onclick="goToDashboard()">Go to Dashboard</button>
+            </div>
+            <p class="simulation-note">⚠️ This is a simulated payment for demonstration purposes.</p>
+        </div>
+    </div>
+
+    <!-- Payment Failure Modal -->
+    <div class="payment-modal" id="failureModal">
+        <div class="modal-content failure">
+            <div class="modal-icon">✕</div>
+            <h2>Payment Failed</h2>
+            <p id="failureReason">Your payment could not be processed. Please try again.</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('failureModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="retryPayment()">Try Again</button>
+            </div>
+            <p class="simulation-note">⚠️ This is a simulated payment for demonstration purposes.</p>
+        </div>
+    </div>
+
+    <!-- Processing Overlay -->
+    <div class="processing-overlay" id="processingOverlay">
+        <div class="processing-content">
+            <div class="processing-spinner"></div>
+            <h3>Processing Payment...</h3>
+            <p>Please do not close this window</p>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div id="chatbotButton" class="chatbot-button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+    </div>
+
+    <div id="chatbotModal" class="chatbot-modal">
+        <div class="chatbot-header">
+            <h3>Lush Salon Assistant</h3>
+            <button id="closeChatbot" class="close-chat">×</button>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input-container">
+            <input type="text" id="chatInput" placeholder="Ask me anything...">
+            <button id="sendMessage" class="send-btn">Send</button>
+        </div>
+    </div>
+
+    <!-- Load navbar component dynamically -->
+    <!-- Removed dynamic navbar.js; using static navbar above -->
+    <script src="js/auth.js?v=20260209"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/payment.js"></script>
+</body>
+</html>

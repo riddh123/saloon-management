@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Lush Salon</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <h2 class="auth-title">Create Account</h2>
+                <p class="auth-subtitle">Begin your beauty journey with us</p>
+            </div>
+            
+            <form id="registerForm" onsubmit="handleRegisterSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label" for="fullName">Full Name</label>
+                    <input type="text" class="form-input" id="fullName" name="fullName" placeholder="Enter your full name" required pattern="^[A-Za-z]+(?:\s[A-Za-z]+)*$" title="Name can contain only alphabets and spaces">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" class="form-input" id="email" name="email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="phone">Phone Number</label>
+                    <input type="tel" class="form-input" id="phone" name="phone" placeholder="+1 (555) 000-0000" required pattern="^[0-9+()\-\s]{10,20}$" title="Phone must be 10-20 characters and can include digits, spaces, +, -, ( )">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" class="form-input" id="password" name="password" placeholder="Create a secure password" required minlength="8" pattern="^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$" title="Password must be at least 8 characters and include 1 uppercase letter, 1 number, and 1 special character">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="role">Register as</label>
+                    <select class="form-select" id="role" name="role">
+                        <option value="Customer">Customer</option>
+                        <option value="Staff">Staff Member</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+                </div>
+                <div id="registerMessage" class="message" style="display: none;"></div>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Already have an account? <a href="/login.html">Sign in instead</a></p>
+                <p style="margin-top: 0.5rem;"><a href="/index.html">← Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Handle register form submission
+        async function handleRegisterSubmit(event) {
+            event.preventDefault();
+            console.log('Register form submitted');
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const role = document.getElementById('role').value.trim();
+
+            // Validate form
+            if (!fullName || !email || !phone || !password) {
+                showMessage('registerMessage', 'Please fill in all fields', 'error');
+                return;
+            }
+
+            const nameRegex = /^[A-Za-z]+(?:\s[A-Za-z]+)*$/;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const phoneRegex = /^[0-9+()\-\s]{10,20}$/;
+            const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+            if (!nameRegex.test(fullName)) {
+                showMessage('registerMessage', 'Name must contain only alphabets and spaces.', 'error');
+                return;
+            }
+
+            if (!emailRegex.test(email)) {
+                showMessage('registerMessage', 'Please enter a valid email address.', 'error');
+                return;
+            }
+
+            if (!phoneRegex.test(phone)) {
+                showMessage('registerMessage', 'Phone number is invalid. Use 10-20 characters with digits and + - ( ) if needed.', 'error');
+                return;
+            }
+
+            if (!passwordRegex.test(password)) {
+                showMessage('registerMessage', 'Password must be at least 8 characters with 1 uppercase letter, 1 number, and 1 special character.', 'error');
+                return;
+            }
+
+            try {
+                console.log('Sending registration request...');
+                
+                // IMPORTANT: Use PascalCase to match C# DTO properties
+                const requestBody = {
+                    FullName: fullName,
+                    Email: email,
+                    Phone: phone,
+                    Password: password,
+                    Role: role
+                };
+                
+                console.log('Request body:', requestBody);
+                
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                if (response.ok) {
+                    console.log('Registration successful');
+                    
+                    // Store user data in localStorage
+                    localStorage.setItem('userId', data.userId);
+                    localStorage.setItem('userRole', data.role.toLowerCase());
+                    localStorage.setItem('userName', data.fullName);
+                    localStorage.setItem('isLoggedIn', 'true');
+
+                    // Show success message
+                    showMessage('registerMessage', 'Registration successful! Redirecting...', 'success');
+
+                    // Redirect after 1.5 seconds
+                    setTimeout(() => {
+                        if (data.role === 'Admin') {
+                            window.location.href = '/admin-dashboard.html';
+                        } else if (data.role === 'Staff') {
+                            window.location.href = '/employee-dashboard.html';
+                        } else {
+                            window.location.href = '/customer-dashboard.html';
+                        }
+                    }, 1500);
+                } else {
+                    console.log('Registration failed:', data);
+                    showMessage('registerMessage', data.message || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('registerMessage', 'An error occurred. Please try again.', 'error');
+            }
+        }
+
+        // Show message helper
+        function showMessage(elementId, message, type) {
+            const messageElement = document.getElementById(elementId);
+            if (messageElement) {
+                messageElement.textContent = message;
+                messageElement.className = `message ${type}`;
+                messageElement.style.display = 'block';
+            }
+        }
+
+        console.log('Register page loaded');
+    </script>
+</body>
+</html>
+
